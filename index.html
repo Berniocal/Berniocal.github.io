@@ -4489,7 +4489,7 @@ const subjectViews={fyzika:'temata',matika:'temata'};
 const viewStorageKey=key=>'bernio-'+(key==='fyzika'?'physics':'math')+'-view';
 for(const key of subjectKeys){try{const savedView=localStorage.getItem(viewStorageKey(key));if(['rocniky','temata'].includes(savedView))subjectViews[key]=savedView}catch{}}
 const sortedItems=items=>[...items].sort((a,b)=>(a[0]==='sub'?a[3]:a[2]).localeCompare(b[0]==='sub'?b[3]:b[2],'cs'));
-function subjectSwitch(key,mode){return `<div class="subject-switch" role="group" aria-label="Uspořádání: ${esc(CURRICULUM[key].title)}">${[['rocniky','Podle ročníků'],['temata','Podle témat']].map(([value,label])=>`<button type="button" class="grade-chip" data-subject="${key}" data-subject-view="${value}" aria-pressed="${mode===value}">${label}</button>`).join('')}</div>`}
+function subjectSwitch(key,mode){return `<div class="subject-switch" role="group" aria-label="Uspořádání: ${esc(CURRICULUM[key].title)}">${[['temata','Podle témat'],['rocniky','Podle ročníků']].map(([value,label])=>`<button type="button" class="grade-chip" data-subject="${key}" data-subject-view="${value}" aria-pressed="${mode===value}">${label}</button>`).join('')}</div>`}
 
 const routeLink=(id,label,cls='')=>`<a class="${cls}" href="#${esc(id)}">${esc(label)}</a>`;
 function externalLink(x,cls='resource'){return `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="${esc(x.description||x.label)}">${esc(x.label)}</a>`}
