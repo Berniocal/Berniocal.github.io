@@ -35,7 +35,7 @@ const HOME=[
     "matika",
     "📐",
     "Matematika",
-    "Ročníky, kapitoly a témata hodin. Výuka, procvičování a pomůcky na jednom místě."
+    "Výuka, procvičování a pomůcky přehledně podle ročníků nebo témat."
   ],
   [
     "pripravy",
@@ -4485,30 +4485,99 @@ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocale
 const views=document.getElementById('views');
 const chapterState=new Map();
 const subjectKeys=Object.keys(CURRICULUM);
-const legacy={cisla:'matika-7zs',algebra:'matika-8zs',funkce:'matika-1ss',rov_geom:'matika-2ss',prostor_geom:'matika-2ss',analyticka_geometrie:'matika-3ss',mat_nastroje:'matika'};
-let physicsView='rocniky';
-try{if(localStorage.getItem('bernio-physics-view')==='temata')physicsView='temata'}catch{}
+const subjectViews={fyzika:'rocniky',matika:'rocniky'};
+const viewStorageKey=key=>'bernio-'+(key==='fyzika'?'physics':'math')+'-view';
+for(const key of subjectKeys){try{if(localStorage.getItem(viewStorageKey(key))==='temata')subjectViews[key]='temata'}catch{}}
 const sortedItems=items=>[...items].sort((a,b)=>(a[0]==='sub'?a[3]:a[2]).localeCompare(b[0]==='sub'?b[3]:b[2],'cs'));
-function physicsSwitch(mode){return `<div class="subject-switch" role="group" aria-label="Uspořádání fyziky">${[['rocniky','Podle ročníků'],['temata','Podle témat']].map(([value,label])=>`<button type="button" class="grade-chip" data-physics-view="${value}" aria-pressed="${mode===value}">${label}</button>`).join('')}</div>`}
+function subjectSwitch(key,mode){return `<div class="subject-switch" role="group" aria-label="Uspořádání: ${esc(CURRICULUM[key].title)}">${[['rocniky','Podle ročníků'],['temata','Podle témat']].map(([value,label])=>`<button type="button" class="grade-chip" data-subject="${key}" data-subject-view="${value}" aria-pressed="${mode===value}">${label}</button>`).join('')}</div>`}
 
 const routeLink=(id,label,cls='')=>`<a class="${cls}" href="#${esc(id)}">${esc(label)}</a>`;
 function externalLink(x,cls='resource'){return `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="${esc(x.description||x.label)}">${esc(x.label)}</a>`}
 function navCard(id,icon,title,description){return `<a class="card nav-card" href="#${esc(id)}"><div class="title"><span class="icon" aria-hidden="true">${icon}</span><span>${esc(title)}</span></div><div class="desc">${esc(description)}</div><span class="ghost">Otevřít</span></a>`}
 function itemCard(x){if(x[0]==='sub')return navCard(x[1],x[2],x[3],x[4]);return `<article class="card"><div class="title"><span class="icon" aria-hidden="true">${x[1]}</span><span>${esc(x[2])}</span></div><div class="desc">${esc(x[4])}</div>${externalLink({label:'Otevřít '+x[2],url:x[5]},'btn')}</article>`}
 function homeView(){return `<div class="grid">${HOME.map(x=>x[4]?`<a class="card nav-card" href="${esc(x[4])}"><div class="title"><span class="icon" aria-hidden="true">${x[1]}</span><span>${esc(x[2])}</span></div><div class="desc">${esc(x[3])}</div><span class="ghost">Otevřít</span></a>`:navCard(x[0],x[1],x[2],x[3])).join('')}</div>`}
-function subjectView(key,mode=physicsView){const s=CURRICULUM[key],topics=key==='fyzika'&&mode==='temata';return `<h2 class="page-title">${s.icon} ${esc(s.title)}</h2>${key==='fyzika'?physicsSwitch(mode):''}${topics?`<p class="section-intro">Vyber téma nebo nástroj.</p><div class="grid">${sortedItems(SECTIONS.fyzika).map(itemCard).join('')}</div>`:`<p class="section-intro">Vyber ročník. V něm najdeš kapitoly a témata jednotlivých hodin.</p>${['ZŠ','SŠ'].map(level=>`<h3 class="level-title">${level==='ZŠ'?'Základní škola':'Střední škola'}</h3><div class="grade-grid">${s.grades.filter(g=>g.title.endsWith(level)).map(g=>navCard(key+'-'+g.id,'',g.title,g.chapters.map(c=>c.title).join(' · '))).join('')}</div>`).join('')}<details class="general-tools" open><summary>Společné nástroje a přehledy</summary><div class="tool-list">${[...s.general].sort((a,b)=>a.label.localeCompare(b.label,'cs')).map(x=>externalLink(x)).join('')}</div></details>`}`}
+function subjectView(key,mode=subjectViews[key]){const s=CURRICULUM[key],topics=mode==='temata';return `<h2 class="page-title">${s.icon} ${esc(s.title)}</h2>${subjectSwitch(key,mode)}${topics?`<p class="section-intro">Vyber téma nebo nástroj.</p><div class="grid">${sortedItems(SECTIONS[key]).map(itemCard).join('')}</div>`:`<p class="section-intro">Vyber ročník. V něm najdeš kapitoly a témata jednotlivých hodin.</p>${['ZŠ','SŠ'].map(level=>`<h3 class="level-title">${level==='ZŠ'?'Základní škola':'Střední škola'}</h3><div class="grade-grid">${s.grades.filter(g=>g.title.endsWith(level)).map(g=>navCard(key+'-'+g.id,'',g.title,g.chapters.map(c=>c.title).join(' · '))).join('')}</div>`).join('')}<details class="general-tools" open><summary>Společné nástroje a přehledy</summary><div class="tool-list">${[...s.general].sort((a,b)=>a.label.localeCompare(b.label,'cs')).map(x=>externalLink(x)).join('')}</div></details>`}`}
 
 function lessonRow(r){return `<div class="lesson-row"><div class="lesson-topic">${r.lesson?`<a class="lesson-link" href="${esc(r.lesson.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.lesson.description)}">${esc(r.title)}</a><span class="lesson-hint">Zápis / výuka</span>`:`<span class="lesson-unavailable">${esc(r.title)}</span>`}</div><div class="lesson-practice"${r.practice.length?' aria-label="Procvičování"':''}>${r.practice.length?'<span class="mobile-label">Procvičování</span>':''}${r.practice.map(x=>externalLink(x)).join('')}</div><div class="lesson-tools"${r.tools.length?' aria-label="Pomůcky"':''}>${r.tools.length?'<span class="mobile-label">Pomůcky</span>':''}${r.tools.map(x=>externalLink(x)).join('')}</div></div>`}
 function gradeView(key,g,openChapter){const route=key+'-'+g.id,s=CURRICULUM[key];return `<div class="grade-heading"><div><h2 class="page-title">${esc(s.title)} · ${esc(g.title)}</h2><p class="section-intro">Rozbal kapitolu. Podtržený název otevře zápis. Šedý název zatím nemá odkaz; dostupné procvičování a pomůcky najdeš vedle.</p></div><button class="ghost" type="button" id="toggleChapters">Rozbalit vše</button></div><nav class="grade-switch" aria-label="Změnit ročník">${s.grades.map(x=>routeLink(key+'-'+x.id,x.title,'grade-chip'+(x===g?' selected':''))).join('')}</nav><div class="chapters">${g.chapters.map(c=>{const id=route+'--'+c.id;return `<details class="chapter" id="${esc(id)}"${openChapter===c.id||chapterState.get(id)?' open':''}><summary><span>${esc(c.title)}</span><span class="topic-count">${topicCount(c.lessons.length)}</span></summary><div class="chapter-content">${c.preparation?`<div class="chapter-preparation">${externalLink(c.preparation,'resource preparation-link')}</div>`:''}<div class="lesson-columns" aria-hidden="true"><span>Téma hodiny</span><span>Procvičování</span><span>Pomůcky</span></div>${c.lessons.map(lessonRow).join('')}<div class="chapter-footer">${routeLink(id,'Odkaz na kapitolu','chapter-anchor')}</div></div></details>`}).join('')}</div>`}
-function resolveRoute(){let id=decodeURIComponent(location.hash.slice(1))||'home';if(legacy[id]){id=legacy[id];history.replaceState(null,'','#'+id)}if(id==='fyzika-temata'||id==='fyzika-rocniky')return {id,subject:'fyzika',mode:id.slice(7),title:'Fyzika'};if(id==='home')return {id,title:'Hlavní menu'};if(CURRICULUM[id])return {id,subject:id,title:CURRICULUM[id].title};for(const key of subjectKeys){const grade=CURRICULUM[key].grades.find(g=>id===key+'-'+g.id||id.startsWith(key+'-'+g.id+'--'));if(grade)return {id,subject:key,grade,chapter:id.split('--')[1]||'',title:grade.title}}
- if(SECTIONS[id])return {id,title:NAMES[id]||id};return {id:'home',title:'Hlavní menu'}}
-function breadcrumbs(r){let parts=[routeLink('home','Hlavní menu')];if(r.subject){parts.push(routeLink(r.subject,CURRICULUM[r.subject].title));if(r.grade)parts.push(`<strong>${esc(r.grade.title)}</strong>`)}else if(r.id!=='home'){const parent=PARENTS[r.id];if(parent&&parent!=='home')parts.push(routeLink(parent==='fyzika'?'fyzika-temata':parent,NAMES[parent]));parts.push(`<strong>${esc(r.title)}</strong>`)}return parts.join('<span aria-hidden="true"> › </span>')}
-function render(){const r=resolveRoute();document.querySelector('.breadcrumb').innerHTML=breadcrumbs(r);document.title=(r.id==='home'?'Bernio aplikace':(r.subject?CURRICULUM[r.subject].title+(r.grade?' · '+r.grade.title:''):r.title)+' | Bernio');const parent=r.grade?r.subject:r.subject?'home':PARENTS[r.id]==='fyzika'?'fyzika-temata':PARENTS[r.id]||'home';views.innerHTML=(r.id==='home'?'':`<div class="top">${routeLink(parent,parent==='home'?'Zpět na hlavní menu':r.grade?'Zpět na výběr ročníku':'Zpět do sekce '+(parent==='fyzika-temata'?'Fyzika':NAMES[parent]),'ghost back')}</div>`)+(r.grade?gradeView(r.subject,r.grade,r.chapter):r.subject?subjectView(r.subject,r.mode||physicsView):r.id==='home'?homeView():`<h2 class="page-title">${esc(r.title)}</h2><div class="grid">${sortedItems(SECTIONS[r.id]).map(itemCard).join('')}</div>`);for(const b of views.querySelectorAll('[data-physics-view]'))b.addEventListener('click',()=>{physicsView=b.dataset.physicsView;try{localStorage.setItem('bernio-physics-view',physicsView)}catch{}location.hash='fyzika-'+physicsView});if(r.grade){for(const d of views.querySelectorAll('.chapter'))d.addEventListener('toggle',()=>{chapterState.set(d.id,d.open);updateExpandButton()});document.getElementById('toggleChapters').addEventListener('click',()=>{const ds=[...views.querySelectorAll('.chapter')],open=ds.some(d=>!d.open);ds.forEach(d=>{d.open=open;chapterState.set(d.id,open)});updateExpandButton()});updateExpandButton()}runSearch();if(r.chapter)requestAnimationFrame(()=>document.getElementById(r.id)?.scrollIntoView({block:'start'}));else scrollTo(0,0)}
+function resolveRoute(){
+ const id=decodeURIComponent(location.hash.slice(1))||'home';
+ if(id==='home')return {id,title:'Hlavní menu'};
+ for(const key of subjectKeys){
+  if(id===key||id===key+'-temata'||id===key+'-rocniky')return {id,subject:key,mode:id===key?subjectViews[key]:id.slice(key.length+1),title:CURRICULUM[key].title};
+  const grade=CURRICULUM[key].grades.find(g=>id===key+'-'+g.id||id.startsWith(key+'-'+g.id+'--'));
+  if(grade)return {id,subject:key,grade,chapter:id.split('--')[1]||'',title:grade.title};
+ }
+ if(SECTIONS[id])return {id,title:NAMES[id]||id};
+ return {id:'home',title:'Hlavní menu'};
+}
+function breadcrumbs(r){
+ const parts=[routeLink('home','Hlavní menu')];
+ if(r.subject){parts.push(routeLink(r.grade?r.subject+'-rocniky':r.subject,CURRICULUM[r.subject].title));if(r.grade)parts.push(`<strong>${esc(r.grade.title)}</strong>`)}
+ else if(r.id!=='home'){const parent=PARENTS[r.id];if(parent&&parent!=='home')parts.push(routeLink(CURRICULUM[parent]?parent+'-temata':parent,NAMES[parent]));parts.push(`<strong>${esc(r.title)}</strong>`)}
+ return parts.join('<span aria-hidden="true"> › </span>');
+}
+function render(){
+ const r=resolveRoute();
+ document.querySelector('.breadcrumb').innerHTML=breadcrumbs(r);
+ document.title=(r.id==='home'?'Bernio aplikace':(r.subject?CURRICULUM[r.subject].title+(r.grade?' · '+r.grade.title:''):r.title)+' | Bernio');
+ const sectionParent=PARENTS[r.id]||'home';
+ const parent=r.grade?r.subject+'-rocniky':r.subject?'home':CURRICULUM[sectionParent]?sectionParent+'-temata':sectionParent;
+ const backLabel=parent==='home'?'Zpět na hlavní menu':r.grade?'Zpět na výběr ročníku':'Zpět do sekce '+NAMES[sectionParent];
+ views.innerHTML=(r.id==='home'?'':`<div class="top">${routeLink(parent,backLabel,'ghost back')}</div>`)+(r.grade?gradeView(r.subject,r.grade,r.chapter):r.subject?subjectView(r.subject,r.mode):r.id==='home'?homeView():`<h2 class="page-title">${esc(r.title)}</h2><div class="grid">${sortedItems(SECTIONS[r.id]).map(itemCard).join('')}</div>`);
+ for(const b of views.querySelectorAll('[data-subject-view]'))b.addEventListener('click',()=>{
+  const key=b.dataset.subject,mode=b.dataset.subjectView;
+  subjectViews[key]=mode;
+  try{localStorage.setItem(viewStorageKey(key),mode)}catch{}
+  location.hash=key+'-'+mode;
+ });
+ if(r.grade){
+  for(const d of views.querySelectorAll('.chapter'))d.addEventListener('toggle',()=>{chapterState.set(d.id,d.open);updateExpandButton()});
+  document.getElementById('toggleChapters').addEventListener('click',()=>{const ds=[...views.querySelectorAll('.chapter')],open=ds.some(d=>!d.open);ds.forEach(d=>{d.open=open;chapterState.set(d.id,open)});updateExpandButton()});
+  updateExpandButton();
+ }
+ runSearch();
+ if(r.chapter)requestAnimationFrame(()=>document.getElementById(r.id)?.scrollIntoView({block:'start'}));else scrollTo(0,0);
+}
+
 function updateExpandButton(){const b=document.getElementById('toggleChapters');if(b)b.textContent=[...views.querySelectorAll('.chapter')].some(d=>!d.open)?'Rozbalit vše':'Sbalit vše'}
 const searchInput=document.getElementById('siteSearch'),searchClear=document.getElementById('searchClear'),searchPanel=document.getElementById('searchPanel'),searchGrid=document.getElementById('searchGrid'),searchSummary=document.getElementById('searchSummary'),searchEmpty=document.getElementById('searchEmpty');
-const SEARCH_TOPICS=subjectKeys.flatMap(subject=>CURRICULUM[subject].grades.flatMap(grade=>grade.chapters.flatMap(chapter=>chapter.lessons.map(row=>({subject,grade,chapter,row,path:subject+'-'+grade.id+'--'+chapter.id,haystack:norm([CURRICULUM[subject].title,grade.title,chapter.title,row.title,row.lesson?.description,...row.practice.concat(row.tools).flatMap(x=>[x.label,x.description])].join(' '))})))));
-const SEARCH_APPS=(()=>{const all=new Map();for(const [section,items]of Object.entries(SECTIONS)){for(const x of items.filter(x=>x[0]==='app')){const url=new URL(x[5],location.origin).href.replace(/\/$/,'');if(!all.has(url))all.set(url,{icon:x[1],title:x[2],url:x[5],description:x[4],sections:[],keywords:x[6]||''});const a=all.get(url);if(['hry','hudba','jine'].includes(section))a.sections.push(NAMES[section]);else if(section==='fyzika'||PARENTS[section]==='fyzika')a.sections.push('Fyzika · podle témat'+(section==='fyzika'?'':' · '+NAMES[section]))}}for(const [key,s]of Object.entries(CURRICULUM))for(const x of s.general){const a=all.get(new URL(x.url,location.origin).href.replace(/\/$/,''));if(a)a.sections.push(s.title+' · společné nástroje')}return [...all.values()].filter(a=>a.sections.length).map(a=>({...a,haystack:norm([a.title,a.description,...a.sections,a.keywords].join(' '))}))})();
-function runSearch(){const q=norm(searchInput.value);searchClear.hidden=!q;if(!q){searchPanel.hidden=true;views.hidden=false;return}const terms=q.split(' '),matches=x=>terms.every(t=>x.haystack.includes(t));const topics=SEARCH_TOPICS.filter(matches),apps=SEARCH_APPS.filter(matches);searchGrid.innerHTML=topics.map(x=>`<article class="search-topic"><div class="search-location">${routeLink(x.path,CURRICULUM[x.subject].title+' · '+x.grade.title+' · '+x.chapter.title)}</div>${lessonRow(x.row)}</article>`).join('')+(apps.length?`<div class="grid app-results">${apps.map(x=>`<article class="card"><div class="title"><span class="icon" aria-hidden="true">${x.icon}</span><span>${esc(x.title)}</span></div><div class="muted">${esc([...new Set(x.sections)].join(' · '))}</div><div class="desc">${esc(x.description)}</div>${externalLink({label:'Otevřít '+x.title,url:x.url},'btn')}</article>`).join('')}</div>`:'');searchSummary.textContent=`Nalezeno: ${topics.length+apps.length}`;searchEmpty.hidden=topics.length+apps.length!==0;searchPanel.hidden=false;views.hidden=true}
+// Search uses the same complete cards as the topic view, with one card per destination.
+const SEARCH_ITEMS=(()=>{
+ const all=new Map();
+ function add(card,context='',keywords=''){
+  const id=card[0]==='sub'?'#'+card[1]:new URL(card[5],location.origin).href.replace(/\/$/,'');
+  if(!all.has(id))all.set(id,{card,terms:[]});
+  all.get(id).terms.push(context,keywords,card[0]==='sub'?card.slice(3).join(' '):[card[2],card[4],card[6]||''].join(' '));
+ }
+ function resource(x,icon,context){if(x?.url)add(['app',icon,x.label,x.url,x.description||context,x.url],context)}
+ for(const [section,items]of Object.entries(SECTIONS))for(const card of items)add(card,[NAMES[PARENTS[section]]||'',NAMES[section]].join(' · '));
+ for(const [key,subject]of Object.entries(CURRICULUM)){
+  for(const x of subject.general)resource(x,subject.icon,subject.title+' · společné nástroje');
+  for(const grade of subject.grades)for(const chapter of grade.chapters){
+   const context=[subject.title,grade.title,chapter.title].join(' · ');
+   resource(chapter.preparation,'📚',context);
+   for(const row of chapter.lessons){
+    if(row.lesson)resource({...row.lesson,label:row.title},'📘',context+' · '+row.title);
+    for(const x of row.practice)resource(x,'🧠',context+' · '+row.title+' · procvičování');
+    for(const x of row.tools)resource(x,'🔧',context+' · '+row.title+' · pomůcky');
+   }
+  }
+ }
+ return [...all.values()].map(x=>({...x,haystack:norm(x.terms.join(' '))}));
+})();
+function runSearch(){
+ const q=norm(searchInput.value);
+ searchClear.hidden=!q;
+ if(!q){searchPanel.hidden=true;views.hidden=false;return}
+ const terms=q.split(' '),results=SEARCH_ITEMS.filter(x=>terms.every(t=>x.haystack.includes(t)));
+ searchGrid.innerHTML=`<div class="grid">${results.map(x=>itemCard(x.card)).join('')}</div>`;
+ searchSummary.textContent=`Nalezeno: ${results.length}`;
+ searchEmpty.hidden=results.length!==0;
+ searchPanel.hidden=false;
+ views.hidden=true;
+}
+
 searchInput.addEventListener('input',runSearch);searchClear.addEventListener('click',()=>{searchInput.value='';runSearch();searchInput.focus()});searchInput.addEventListener('keydown',event=>{if(event.key==='Escape'){searchInput.value='';runSearch()}});searchGrid.addEventListener('click',event=>{if(event.target.closest('a[href^="#"]')){searchInput.value='';runSearch()}});
 addEventListener('hashchange',render);
 const theme=document.getElementById('theme');let saved;try{saved=localStorage.getItem('bernio-theme')}catch{}const pref=matchMedia('(prefers-color-scheme:dark)').matches;
