@@ -3,6 +3,7 @@
 a{color:inherit}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent2);outline-offset:4px}.nav-card{text-decoration:none;color:var(--text)}.nav-card .ghost{align-self:flex-start}.nav-card .icon:empty{display:none}.page-title{font-size:clamp(1.5rem,4vw,2rem);margin:8px 0}.section-intro{margin:0 0 20px;color:var(--muted);max-width:800px}.level-title{font-size:1.1rem;margin:24px 0 12px}.grade-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.grade-grid .card{min-height:180px;padding:18px;box-shadow:0 4px 15px rgba(23,50,74,.07)}.grade-grid .title{font-size:1.4rem}.grade-grid .desc{font-size:.875rem;line-height:1.55;min-height:0}.grade-grid .ghost{padding:5px 0;border:0;background:none}.general-tools{margin:28px 0;border-top:1px solid var(--line);padding:16px 0}.general-tools summary{cursor:pointer;font-weight:700;padding:10px 0}.tool-list{display:flex;flex-wrap:wrap;gap:10px;padding:16px 0}.grade-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.grade-heading .ghost{margin-top:10px;flex-shrink:0;cursor:pointer}.grade-switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}.grade-chip{border:1px solid var(--line);border-radius:12px;padding:8px 13px;text-decoration:none;font-weight:700;background:var(--panel)}.grade-chip.selected{background:var(--text);color:var(--bg);border-color:var(--text)}.chapter{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;scroll-margin-top:18px;overflow:hidden}.chapter>summary{display:flex;align-items:center;gap:12px;padding:18px 20px;cursor:pointer;font-size:1.1rem;font-weight:750;list-style:none}.chapter>summary::-webkit-details-marker{display:none}.chapter>summary:before{content:'+';display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}.chapter[open]>summary:before{content:'−'}.chapter[open]>summary{border-bottom:1px solid var(--line);background:var(--panel2)}.topic-count{margin-left:auto;white-space:nowrap;color:var(--muted);font-weight:400;font-size:.875rem}.chapter-content{padding:0 20px}.chapter-preparation{padding:14px 0;border-bottom:1px solid var(--line)}.lesson-columns,.lesson-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:16px}.lesson-columns{padding:14px 0 10px;font-size:.875rem;color:var(--muted);font-weight:700}.lesson-row{padding:16px 0;border-top:1px solid var(--line);align-items:start}.lesson-topic{font-weight:650;overflow-wrap:anywhere;align-self:center}.lesson-link{text-decoration:underline;text-decoration-color:var(--accent2);text-decoration-thickness:2px;text-underline-offset:4px}.lesson-link:hover{color:var(--muted)}.lesson-hint{display:block;color:var(--muted);font-size:.875rem;font-weight:400;margin-top:5px}.lesson-practice,.lesson-tools{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px}.resource{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:.875rem;font-weight:600;padding:10px 12px;min-height:42px;overflow-wrap:anywhere;max-width:100%}.resource:hover{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}.preparation-link{background:rgba(78,197,176,.12)}.mobile-label{display:none}.chapter-footer{padding:10px 0 16px;text-align:right}.chapter-anchor{color:var(--muted);font-size:.875rem}.breadcrumb a{text-decoration:none}.breadcrumb a:hover{text-decoration:underline}.breadcrumb{line-height:1.9}.breadcrumb span{padding:0 5px}.search-topic{border:1px solid var(--line);border-radius:16px;padding:16px 20px;background:var(--panel);margin-bottom:12px}.search-location{font-size:.875rem;color:var(--muted);padding-bottom:10px}.search-location a{text-underline-offset:3px}.app-results{margin-top:20px}.search-panel [hidden],[hidden]{display:none!important}.btn,.ghost{font-size:.875rem}.top .back{margin-bottom:6px}.search-input{scroll-margin-top:15px}@media(max-width:850px){.grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-columns,.lesson-row{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:12px}.chapter-content{padding:0 14px}}@media(max-width:600px){.grade-heading{display:block}.grade-heading .ghost{margin:0 0 18px}.chapter>summary{padding:16px 12px;font-size:1rem;gap:8px}.topic-count{font-size:.875rem}.lesson-columns{display:none}.lesson-row{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 0}.lesson-practice:empty,.lesson-tools:empty{display:none}.lesson-topic{font-size:1rem}.mobile-label{display:block;width:100%;font-size:.875rem;color:var(--muted)}.grade-grid{gap:10px}.grade-grid .card{padding:16px;min-height:170px;border-radius:16px}.grade-grid .desc{font-size:.875rem}.grade-switch{gap:6px}.grade-chip{padding:8px 10px}.search-topic{padding:14px}.chapter-anchor{display:inline-block;padding:8px 0}.grid{grid-template-columns:minmax(0,1fr)}}
 
 .lesson-unavailable{color:#7b8087;font-weight:400;cursor:default}body.dark .lesson-unavailable{color:#9ca3ad}
+.subject-switch{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.subject-switch button{cursor:pointer;font-size:1rem}.subject-switch button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 </style></head><body><div class="wrap"><header><div><h1>Bernio aplikace</h1><div class="breadcrumb"><span>Hlavní menu</span><span id="sep" hidden> › </span><strong id="crumb" hidden></strong></div></div><div class="head"><button id="theme" class="theme">🌙 Tmavý režim</button><div class="muted">Rychlé odkazy na projekty</div></div></header><div class="search-wrap"><span class="search-icon" aria-hidden="true">🔎</span><input id="siteSearch" class="search-input" type="search" placeholder="Hledat téma, kapitolu nebo aplikaci…" aria-label="Vyhledat aplikaci nebo téma" autocomplete="off" spellcheck="false"><button id="searchClear" class="search-clear" type="button" aria-label="Vymazat hledání" hidden>×</button></div><section id="searchPanel" class="search-panel" hidden><div id="searchSummary" class="search-summary"></div><div id="searchGrid"></div><div id="searchEmpty" class="search-empty" hidden>Nic jsem nenašel.</div></section><main id="views"><noscript>Pro zobrazení aplikací je potřeba povolit JavaScript.</noscript></main><footer><div style="display:flex;flex-direction:column;gap:10px;align-items:center"><a class="btn" href="QR.png" target="_blank" rel="noopener">Chci podpořit autora</a><div class="muted" style="font-size:13px">Podpora je dobrovolná, aplikace zůstávají zdarma.</div><div>© <span id="year"></span> Bernio</div></div></footer></div><script>
 // Existing applications and destinations.
 const HOME=[
@@ -10,7 +11,7 @@ const HOME=[
     "fyzika",
     "⚛️",
     "Fyzika",
-    "Ročníky, kapitoly a témata hodin. Výuka, procvičování a pomůcky na jednom místě."
+    "Výuka, procvičování a pomůcky přehledně podle ročníků nebo témat."
   ],
   [
     "hry",
@@ -95,7 +96,7 @@ const SECTIONS={
       "vedator",
       "🎙️",
       "Vedátor",
-      "Aplikace k Vedátorskému podcastu a databáze zodpovězených otázek."
+      "Epizody Vedátorského podcastu, sliby a náměty."
     ],
     [
       "sub",
@@ -453,14 +454,6 @@ const SECTIONS={
     ],
     [
       "app",
-      "❓",
-      "FAQ – otázky z Vedátora",
-      "/faq",
-      "Databáze otázek a odpovědí z Vedátorského podcastu s rychlým vyhledáváním.",
-      "https://bernio.cz/faq"
-    ],
-    [
-      "app",
       "📜",
       "Vedátor – sliby a náměty",
       "/vedator/sliby",
@@ -484,46 +477,6 @@ const SECTIONS={
       "/arcade",
       "Rozcestník pěti retro her upravených pro hraní na telefonu i počítači.",
       "https://bernio.cz/arcade/"
-    ],
-    [
-      "app",
-      "🚂",
-      "Vlak",
-      "/arcade/vlak.html",
-      "Retro logická hra s vláčkem, sbíráním nákladu a průchodem bludištěm.",
-      "https://bernio.cz/arcade/vlak.html"
-    ],
-    [
-      "app",
-      "🟡",
-      "Pac-Man",
-      "/arcade/pacman.html",
-      "Klasická arkáda v bludišti s duchy a ovládáním přizpůsobeným telefonu.",
-      "https://bernio.cz/arcade/pacman.html"
-    ],
-    [
-      "app",
-      "🏐",
-      "Arcade Volleyball",
-      "/arcade/volejbal.html",
-      "Retro volejbal pro dva hráče na jednom telefonu nebo pro jednoho proti počítači.",
-      "https://bernio.cz/arcade/volejbal.html"
-    ],
-    [
-      "app",
-      "💾",
-      "Supaplex",
-      "/arcade/supaplex.html",
-      "Logická retro hra s původními úrovněmi a ovládáním pro mobil.",
-      "https://bernio.cz/arcade/supaplex.html"
-    ],
-    [
-      "app",
-      "🌲",
-      "Jantarový les",
-      "/arcade/jantarovy-les.html",
-      "Fantasy dobrodružná hra přizpůsobená pro ovládání na telefonu.",
-      "https://bernio.cz/arcade/jantarovy-les.html"
     ],
     [
       "app",
@@ -716,7 +669,7 @@ const SECTIONS={
     [
       "app",
       "✋",
-      "bernio.cz/vote",
+      "Rychlé hlasování",
       "/vote",
       "Rychlé hlasování, které seřadí účastníky podle času kliknutí.",
       "https://bernio.cz/vote"
@@ -2743,9 +2696,9 @@ const CURRICULUM={
         "description": "Vědecká kalkulačka ve stylu Casio fx-82CE X, včetně testového režimu Bernio Teacher."
       },
       {
-        "label": "Matematický editor a generátor rovnic",
-        "url": "https://bernio.cz/math",
-        "description": "Editor a generátor rovnic s podporou algebraických úprav a krokování."
+        "label": "Geometrie – rýsovací plocha",
+        "url": "https://bernio.cz/math/geometry/",
+        "description": "Body, úsečky, přímky, kružnice, útvary, měření a postup konstrukce s uložením a exportem."
       },
       {
         "label": "Grafy – kreslení funkcí",
@@ -2753,19 +2706,19 @@ const CURRICULUM={
         "description": "Interaktivní kreslení a úpravy grafů funkcí, matematické předpisy, parametry a export obrázků."
       },
       {
-        "label": "Geometrie – rýsovací plocha",
-        "url": "https://bernio.cz/math/geometry/",
-        "description": "Body, úsečky, přímky, kružnice, útvary, měření a postup konstrukce s uložením a exportem."
+        "label": "Matematické hádanky",
+        "url": "https://bernio.cz/hadanky/",
+        "description": "Společná sbírka hádanek s filtrem témat: matematika, logika, geometrie a pravděpodobnost."
+      },
+      {
+        "label": "Matematický editor a generátor rovnic",
+        "url": "https://bernio.cz/math",
+        "description": "Editor a generátor rovnic s podporou algebraických úprav a krokování."
       },
       {
         "label": "Čísla a početní operace – přehled procvičování",
         "url": "https://bernio.cz/zlomky/",
         "description": "Rozcestník procvičování zlomků, procent, promile, celých a racionálních čísel."
-      },
-      {
-        "label": "Matematické hádanky",
-        "url": "https://bernio.cz/hadanky/",
-        "description": "Společná sbírka hádanek s filtrem témat: matematika, logika, geometrie a pravděpodobnost."
       }
     ]
   },
@@ -4474,19 +4427,9 @@ const CURRICULUM={
     ],
     "general": [
       {
-        "label": "Vernier",
-        "url": "https://bernio.cz/vernier",
-        "description": "Nástroje pro práci se senzory Vernier a zpracování laboratorních měření."
-      },
-      {
-        "label": "Trenažér fyziky",
-        "url": "https://bernio.cz/trenazer",
-        "description": "Procvičování fyzikálních vztahů a slovních úloh s přehledným postupem řešení."
-      },
-      {
-        "label": "Převody jednotek",
-        "url": "https://bernio.cz/pocitadla/prevody",
-        "description": "Generátor převodů fyzikálních jednotek pro ZŠ i SŠ s nastavitelnými veličinami a výsledky."
+        "label": "AR měření vzdálenosti",
+        "url": "https://bernio.cz/delka/",
+        "description": "Označení dvou bodů na skutečném povrchu a měření vzdálenosti pomocí rozšířené reality v podporovaném telefonu."
       },
       {
         "label": "Angle meter",
@@ -4494,29 +4437,9 @@ const CURRICULUM={
         "description": "Měření náklonu telefonu v reálném čase pomocí senzorů mobilu."
       },
       {
-        "label": "Tracker",
-        "url": "https://bernio.cz/tracker/",
-        "description": "Měření pohybu z videa: nastavení měřítka, sledování bodů, rychlost, zrychlení a grafy."
-      },
-      {
         "label": "B-Frame",
         "url": "https://berniocal.github.io/b-frame/",
         "description": "Prohlížení videa po jednotlivých snímcích pro analýzu pohybu a fyzikálních pokusů."
-      },
-      {
-        "label": "AR měření vzdálenosti",
-        "url": "https://bernio.cz/delka/",
-        "description": "Označení dvou bodů na skutečném povrchu a měření vzdálenosti pomocí rozšířené reality v podporovaném telefonu."
-      },
-      {
-        "label": "Měření vzdáleností z fotografie",
-        "url": "https://bernio.cz/pocitadla/pixely.html",
-        "description": "Měření délek na fotografii v pixelech a po nastavení měřítka také v metrech."
-      },
-      {
-        "label": "Reakční doba",
-        "url": "https://berniocal.github.io/reakce/",
-        "description": "Měření reakční doby na vizuální, zvukový nebo hmatový podnět."
       },
       {
         "label": "Fyzikální a matematické hádanky",
@@ -4524,19 +4447,34 @@ const CURRICULUM={
         "description": "Sbírka hádanek a vysvětlení s filtrováním podle témat."
       },
       {
-        "label": "Vedátor",
-        "url": "https://bernio.cz/vedator",
-        "description": "Přehled epizod Vedátorského podcastu s vyhledáváním podle témat a návazných sérií."
+        "label": "Měření vzdáleností z fotografie",
+        "url": "https://bernio.cz/pocitadla/pixely.html",
+        "description": "Měření délek na fotografii v pixelech a po nastavení měřítka také v metrech."
       },
       {
-        "label": "FAQ – otázky z Vedátora",
-        "url": "https://bernio.cz/faq",
-        "description": "Databáze otázek a odpovědí z Vedátorského podcastu s rychlým vyhledáváním."
+        "label": "Převody jednotek",
+        "url": "https://bernio.cz/pocitadla/prevody",
+        "description": "Generátor převodů fyzikálních jednotek pro ZŠ i SŠ s nastavitelnými veličinami a výsledky."
       },
       {
-        "label": "Vedátor – sliby a náměty",
-        "url": "https://bernio.cz/vedator/sliby/",
-        "description": "Přehled slibů, nápadů a námětů na budoucí epizody Vedátorského podcastu."
+        "label": "Reakční doba",
+        "url": "https://berniocal.github.io/reakce/",
+        "description": "Měření reakční doby na vizuální, zvukový nebo hmatový podnět."
+      },
+      {
+        "label": "Tracker",
+        "url": "https://bernio.cz/tracker/",
+        "description": "Měření pohybu z videa: nastavení měřítka, sledování bodů, rychlost, zrychlení a grafy."
+      },
+      {
+        "label": "Trenažér fyziky",
+        "url": "https://bernio.cz/trenazer",
+        "description": "Procvičování fyzikálních vztahů a slovních úloh s přehledným postupem řešení."
+      },
+      {
+        "label": "Vernier",
+        "url": "https://bernio.cz/vernier",
+        "description": "Nástroje pro práci se senzory Vernier a zpracování laboratorních měření."
       }
     ]
   }
@@ -4547,23 +4485,29 @@ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocale
 const views=document.getElementById('views');
 const chapterState=new Map();
 const subjectKeys=Object.keys(CURRICULUM);
-const legacy={cisla:'matika-7zs',algebra:'matika-8zs',funkce:'matika-1ss',rov_geom:'matika-2ss',prostor_geom:'matika-2ss',analyticka_geometrie:'matika-3ss',mat_nastroje:'matika',mereni_fyz:'fyzika-6zs',procvicovani_fyz:'fyzika',gravitace:'fyzika-1ss--gravitacni-pole',optika_fyz:'fyzika-4ss--optika',mechanika_fyz:'fyzika-1ss',kapaliny_fyz:'fyzika-7zs--mechanika-kapalin-a-plynu',termika_fyz:'fyzika-2ss',zvuk_fyz:'fyzika-3ss--mechanicke-kmitani-a-vlneni'};
+const legacy={cisla:'matika-7zs',algebra:'matika-8zs',funkce:'matika-1ss',rov_geom:'matika-2ss',prostor_geom:'matika-2ss',analyticka_geometrie:'matika-3ss',mat_nastroje:'matika'};
+let physicsView='rocniky';
+try{if(localStorage.getItem('bernio-physics-view')==='temata')physicsView='temata'}catch{}
+const sortedItems=items=>[...items].sort((a,b)=>(a[0]==='sub'?a[3]:a[2]).localeCompare(b[0]==='sub'?b[3]:b[2],'cs'));
+function physicsSwitch(mode){return `<div class="subject-switch" role="group" aria-label="Uspořádání fyziky">${[['rocniky','Podle ročníků'],['temata','Podle témat']].map(([value,label])=>`<button type="button" class="grade-chip" data-physics-view="${value}" aria-pressed="${mode===value}">${label}</button>`).join('')}</div>`}
+
 const routeLink=(id,label,cls='')=>`<a class="${cls}" href="#${esc(id)}">${esc(label)}</a>`;
 function externalLink(x,cls='resource'){return `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="${esc(x.description||x.label)}">${esc(x.label)}</a>`}
 function navCard(id,icon,title,description){return `<a class="card nav-card" href="#${esc(id)}"><div class="title"><span class="icon" aria-hidden="true">${icon}</span><span>${esc(title)}</span></div><div class="desc">${esc(description)}</div><span class="ghost">Otevřít</span></a>`}
 function itemCard(x){if(x[0]==='sub')return navCard(x[1],x[2],x[3],x[4]);return `<article class="card"><div class="title"><span class="icon" aria-hidden="true">${x[1]}</span><span>${esc(x[2])}</span></div><div class="desc">${esc(x[4])}</div>${externalLink({label:'Otevřít '+x[2],url:x[5]},'btn')}</article>`}
 function homeView(){return `<div class="grid">${HOME.map(x=>x[4]?`<a class="card nav-card" href="${esc(x[4])}"><div class="title"><span class="icon" aria-hidden="true">${x[1]}</span><span>${esc(x[2])}</span></div><div class="desc">${esc(x[3])}</div><span class="ghost">Otevřít</span></a>`:navCard(x[0],x[1],x[2],x[3])).join('')}</div>`}
-function subjectView(key){const s=CURRICULUM[key];return `<h2 class="page-title">${s.icon} ${esc(s.title)}</h2><p class="section-intro">Vyber ročník. V něm najdeš kapitoly a témata jednotlivých hodin.</p>${['ZŠ','SŠ'].map(level=>`<h3 class="level-title">${level==='ZŠ'?'Základní škola':'Střední škola'}</h3><div class="grade-grid">${s.grades.filter(g=>g.title.endsWith(level)).map(g=>navCard(key+'-'+g.id,'',g.title,g.chapters.map(c=>c.title).join(' · '))).join('')}</div>`).join('')}<details class="general-tools" open><summary>Společné nástroje a přehledy</summary><div class="tool-list">${s.general.map(x=>externalLink(x)).join('')}</div></details>`}
+function subjectView(key,mode=physicsView){const s=CURRICULUM[key],topics=key==='fyzika'&&mode==='temata';return `<h2 class="page-title">${s.icon} ${esc(s.title)}</h2>${key==='fyzika'?physicsSwitch(mode):''}${topics?`<p class="section-intro">Vyber téma nebo nástroj.</p><div class="grid">${sortedItems(SECTIONS.fyzika).map(itemCard).join('')}</div>`:`<p class="section-intro">Vyber ročník. V něm najdeš kapitoly a témata jednotlivých hodin.</p>${['ZŠ','SŠ'].map(level=>`<h3 class="level-title">${level==='ZŠ'?'Základní škola':'Střední škola'}</h3><div class="grade-grid">${s.grades.filter(g=>g.title.endsWith(level)).map(g=>navCard(key+'-'+g.id,'',g.title,g.chapters.map(c=>c.title).join(' · '))).join('')}</div>`).join('')}<details class="general-tools" open><summary>Společné nástroje a přehledy</summary><div class="tool-list">${[...s.general].sort((a,b)=>a.label.localeCompare(b.label,'cs')).map(x=>externalLink(x)).join('')}</div></details>`}`}
+
 function lessonRow(r){return `<div class="lesson-row"><div class="lesson-topic">${r.lesson?`<a class="lesson-link" href="${esc(r.lesson.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.lesson.description)}">${esc(r.title)}</a><span class="lesson-hint">Zápis / výuka</span>`:`<span class="lesson-unavailable">${esc(r.title)}</span>`}</div><div class="lesson-practice"${r.practice.length?' aria-label="Procvičování"':''}>${r.practice.length?'<span class="mobile-label">Procvičování</span>':''}${r.practice.map(x=>externalLink(x)).join('')}</div><div class="lesson-tools"${r.tools.length?' aria-label="Pomůcky"':''}>${r.tools.length?'<span class="mobile-label">Pomůcky</span>':''}${r.tools.map(x=>externalLink(x)).join('')}</div></div>`}
 function gradeView(key,g,openChapter){const route=key+'-'+g.id,s=CURRICULUM[key];return `<div class="grade-heading"><div><h2 class="page-title">${esc(s.title)} · ${esc(g.title)}</h2><p class="section-intro">Rozbal kapitolu. Podtržený název otevře zápis. Šedý název zatím nemá odkaz; dostupné procvičování a pomůcky najdeš vedle.</p></div><button class="ghost" type="button" id="toggleChapters">Rozbalit vše</button></div><nav class="grade-switch" aria-label="Změnit ročník">${s.grades.map(x=>routeLink(key+'-'+x.id,x.title,'grade-chip'+(x===g?' selected':''))).join('')}</nav><div class="chapters">${g.chapters.map(c=>{const id=route+'--'+c.id;return `<details class="chapter" id="${esc(id)}"${openChapter===c.id||chapterState.get(id)?' open':''}><summary><span>${esc(c.title)}</span><span class="topic-count">${topicCount(c.lessons.length)}</span></summary><div class="chapter-content">${c.preparation?`<div class="chapter-preparation">${externalLink(c.preparation,'resource preparation-link')}</div>`:''}<div class="lesson-columns" aria-hidden="true"><span>Téma hodiny</span><span>Procvičování</span><span>Pomůcky</span></div>${c.lessons.map(lessonRow).join('')}<div class="chapter-footer">${routeLink(id,'Odkaz na kapitolu','chapter-anchor')}</div></div></details>`}).join('')}</div>`}
-function resolveRoute(){let id=decodeURIComponent(location.hash.slice(1))||'home';if(legacy[id]){id=legacy[id];history.replaceState(null,'','#'+id)}if(id==='home')return {id,title:'Hlavní menu'};if(CURRICULUM[id])return {id,subject:id,title:CURRICULUM[id].title};for(const key of subjectKeys){const grade=CURRICULUM[key].grades.find(g=>id===key+'-'+g.id||id.startsWith(key+'-'+g.id+'--'));if(grade)return {id,subject:key,grade,chapter:id.split('--')[1]||'',title:grade.title}}
+function resolveRoute(){let id=decodeURIComponent(location.hash.slice(1))||'home';if(legacy[id]){id=legacy[id];history.replaceState(null,'','#'+id)}if(id==='fyzika-temata'||id==='fyzika-rocniky')return {id,subject:'fyzika',mode:id.slice(7),title:'Fyzika'};if(id==='home')return {id,title:'Hlavní menu'};if(CURRICULUM[id])return {id,subject:id,title:CURRICULUM[id].title};for(const key of subjectKeys){const grade=CURRICULUM[key].grades.find(g=>id===key+'-'+g.id||id.startsWith(key+'-'+g.id+'--'));if(grade)return {id,subject:key,grade,chapter:id.split('--')[1]||'',title:grade.title}}
  if(SECTIONS[id])return {id,title:NAMES[id]||id};return {id:'home',title:'Hlavní menu'}}
-function breadcrumbs(r){let parts=[routeLink('home','Hlavní menu')];if(r.subject){parts.push(routeLink(r.subject,CURRICULUM[r.subject].title));if(r.grade)parts.push(`<strong>${esc(r.grade.title)}</strong>`)}else if(r.id!=='home'){const parent=PARENTS[r.id];if(parent&&parent!=='home')parts.push(routeLink(parent,NAMES[parent]));parts.push(`<strong>${esc(r.title)}</strong>`)}return parts.join('<span aria-hidden="true"> › </span>')}
-function render(){const r=resolveRoute();document.querySelector('.breadcrumb').innerHTML=breadcrumbs(r);document.title=(r.id==='home'?'Bernio aplikace':(r.subject?CURRICULUM[r.subject].title+(r.grade?' · '+r.grade.title:''):r.title)+' | Bernio');const parent=r.grade?r.subject:r.subject?'home':PARENTS[r.id]||'home';views.innerHTML=(r.id==='home'?'':`<div class="top">${routeLink(parent,parent==='home'?'Zpět na hlavní menu':r.grade?'Zpět na výběr ročníku':'Zpět do sekce '+NAMES[parent],'ghost back')}</div>`)+(r.grade?gradeView(r.subject,r.grade,r.chapter):r.subject?subjectView(r.subject):r.id==='home'?homeView():`<h2 class="page-title">${esc(r.title)}</h2><div class="grid">${[...SECTIONS[r.id]].sort((a,b)=>a[2].localeCompare(b[2],'cs')).map(itemCard).join('')}</div>`);if(r.grade){for(const d of views.querySelectorAll('.chapter'))d.addEventListener('toggle',()=>{chapterState.set(d.id,d.open);updateExpandButton()});document.getElementById('toggleChapters').addEventListener('click',()=>{const ds=[...views.querySelectorAll('.chapter')],open=ds.some(d=>!d.open);ds.forEach(d=>{d.open=open;chapterState.set(d.id,open)});updateExpandButton()});updateExpandButton()}runSearch();if(r.chapter)requestAnimationFrame(()=>document.getElementById(r.id)?.scrollIntoView({block:'start'}));else scrollTo(0,0)}
+function breadcrumbs(r){let parts=[routeLink('home','Hlavní menu')];if(r.subject){parts.push(routeLink(r.subject,CURRICULUM[r.subject].title));if(r.grade)parts.push(`<strong>${esc(r.grade.title)}</strong>`)}else if(r.id!=='home'){const parent=PARENTS[r.id];if(parent&&parent!=='home')parts.push(routeLink(parent==='fyzika'?'fyzika-temata':parent,NAMES[parent]));parts.push(`<strong>${esc(r.title)}</strong>`)}return parts.join('<span aria-hidden="true"> › </span>')}
+function render(){const r=resolveRoute();document.querySelector('.breadcrumb').innerHTML=breadcrumbs(r);document.title=(r.id==='home'?'Bernio aplikace':(r.subject?CURRICULUM[r.subject].title+(r.grade?' · '+r.grade.title:''):r.title)+' | Bernio');const parent=r.grade?r.subject:r.subject?'home':PARENTS[r.id]==='fyzika'?'fyzika-temata':PARENTS[r.id]||'home';views.innerHTML=(r.id==='home'?'':`<div class="top">${routeLink(parent,parent==='home'?'Zpět na hlavní menu':r.grade?'Zpět na výběr ročníku':'Zpět do sekce '+(parent==='fyzika-temata'?'Fyzika':NAMES[parent]),'ghost back')}</div>`)+(r.grade?gradeView(r.subject,r.grade,r.chapter):r.subject?subjectView(r.subject,r.mode||physicsView):r.id==='home'?homeView():`<h2 class="page-title">${esc(r.title)}</h2><div class="grid">${sortedItems(SECTIONS[r.id]).map(itemCard).join('')}</div>`);for(const b of views.querySelectorAll('[data-physics-view]'))b.addEventListener('click',()=>{physicsView=b.dataset.physicsView;try{localStorage.setItem('bernio-physics-view',physicsView)}catch{}location.hash='fyzika-'+physicsView});if(r.grade){for(const d of views.querySelectorAll('.chapter'))d.addEventListener('toggle',()=>{chapterState.set(d.id,d.open);updateExpandButton()});document.getElementById('toggleChapters').addEventListener('click',()=>{const ds=[...views.querySelectorAll('.chapter')],open=ds.some(d=>!d.open);ds.forEach(d=>{d.open=open;chapterState.set(d.id,open)});updateExpandButton()});updateExpandButton()}runSearch();if(r.chapter)requestAnimationFrame(()=>document.getElementById(r.id)?.scrollIntoView({block:'start'}));else scrollTo(0,0)}
 function updateExpandButton(){const b=document.getElementById('toggleChapters');if(b)b.textContent=[...views.querySelectorAll('.chapter')].some(d=>!d.open)?'Rozbalit vše':'Sbalit vše'}
 const searchInput=document.getElementById('siteSearch'),searchClear=document.getElementById('searchClear'),searchPanel=document.getElementById('searchPanel'),searchGrid=document.getElementById('searchGrid'),searchSummary=document.getElementById('searchSummary'),searchEmpty=document.getElementById('searchEmpty');
 const SEARCH_TOPICS=subjectKeys.flatMap(subject=>CURRICULUM[subject].grades.flatMap(grade=>grade.chapters.flatMap(chapter=>chapter.lessons.map(row=>({subject,grade,chapter,row,path:subject+'-'+grade.id+'--'+chapter.id,haystack:norm([CURRICULUM[subject].title,grade.title,chapter.title,row.title,row.lesson?.description,...row.practice.concat(row.tools).flatMap(x=>[x.label,x.description])].join(' '))})))));
-const SEARCH_APPS=(()=>{const all=new Map();for(const [section,items]of Object.entries(SECTIONS)){for(const x of items.filter(x=>x[0]==='app')){const url=new URL(x[5],location.origin).href.replace(/\/$/,'');if(!all.has(url))all.set(url,{icon:x[1],title:x[2],url:x[5],description:x[4],sections:[],keywords:x[6]||''});const a=all.get(url);if(['hry','hudba','jine','vedator'].includes(section))a.sections.push(NAMES[section])}}for(const [key,s]of Object.entries(CURRICULUM))for(const x of s.general){const a=all.get(new URL(x.url,location.origin).href.replace(/\/$/,''));if(a)a.sections.push(s.title+' · společné nástroje')}return [...all.values()].filter(a=>a.sections.length).map(a=>({...a,haystack:norm([a.title,a.description,...a.sections,a.keywords].join(' '))}))})();
+const SEARCH_APPS=(()=>{const all=new Map();for(const [section,items]of Object.entries(SECTIONS)){for(const x of items.filter(x=>x[0]==='app')){const url=new URL(x[5],location.origin).href.replace(/\/$/,'');if(!all.has(url))all.set(url,{icon:x[1],title:x[2],url:x[5],description:x[4],sections:[],keywords:x[6]||''});const a=all.get(url);if(['hry','hudba','jine'].includes(section))a.sections.push(NAMES[section]);else if(section==='fyzika'||PARENTS[section]==='fyzika')a.sections.push('Fyzika · podle témat'+(section==='fyzika'?'':' · '+NAMES[section]))}}for(const [key,s]of Object.entries(CURRICULUM))for(const x of s.general){const a=all.get(new URL(x.url,location.origin).href.replace(/\/$/,''));if(a)a.sections.push(s.title+' · společné nástroje')}return [...all.values()].filter(a=>a.sections.length).map(a=>({...a,haystack:norm([a.title,a.description,...a.sections,a.keywords].join(' '))}))})();
 function runSearch(){const q=norm(searchInput.value);searchClear.hidden=!q;if(!q){searchPanel.hidden=true;views.hidden=false;return}const terms=q.split(' '),matches=x=>terms.every(t=>x.haystack.includes(t));const topics=SEARCH_TOPICS.filter(matches),apps=SEARCH_APPS.filter(matches);searchGrid.innerHTML=topics.map(x=>`<article class="search-topic"><div class="search-location">${routeLink(x.path,CURRICULUM[x.subject].title+' · '+x.grade.title+' · '+x.chapter.title)}</div>${lessonRow(x.row)}</article>`).join('')+(apps.length?`<div class="grid app-results">${apps.map(x=>`<article class="card"><div class="title"><span class="icon" aria-hidden="true">${x.icon}</span><span>${esc(x.title)}</span></div><div class="muted">${esc([...new Set(x.sections)].join(' · '))}</div><div class="desc">${esc(x.description)}</div>${externalLink({label:'Otevřít '+x.title,url:x.url},'btn')}</article>`).join('')}</div>`:'');searchSummary.textContent=`Nalezeno: ${topics.length+apps.length}`;searchEmpty.hidden=topics.length+apps.length!==0;searchPanel.hidden=false;views.hidden=true}
 searchInput.addEventListener('input',runSearch);searchClear.addEventListener('click',()=>{searchInput.value='';runSearch();searchInput.focus()});searchInput.addEventListener('keydown',event=>{if(event.key==='Escape'){searchInput.value='';runSearch()}});searchGrid.addEventListener('click',event=>{if(event.target.closest('a[href^="#"]')){searchInput.value='';runSearch()}});
 addEventListener('hashchange',render);
