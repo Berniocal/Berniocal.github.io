@@ -15,3 +15,7 @@ Všech 1000 položek bylo programově porovnáno se staženými zdrojovými záz
 Spuštění: statický adresář této hry. `node test-engine.cjs` ověří přechody mezi tahy, ztrátu a zajištění bodů, další kolo a vítězství. Bez backendu, rozehraná partie je uložena pouze v prohlížeči.
 
 PWA: manifest má samostatné `id`, `scope` a `start_url` `/hry/deset-na-tahu/`. Service worker ukládá jen soubory hry; při změně aplikace zvyš verzi její cache a nikdy nemaž cache jiných aplikací. Rozpracovaná hra má vlastní klíč místního úložiště.
+
+## Druhá sada karet (24. 12. 2026)
+
+Přepracováno všech 100 karet: 35 výběrů pravdivých možností s automatickým vyhodnocením, 19 otevřených, 18 dvojic s podobnými hodnotami, 11 pořadí, 5 barev, 4 čísla, 4 odhady, 2 století, 1 rok, 1 desetiletí. 1 000/1 000 nových odpovědí bylo znovu porovnáno s původními ověřenými fakty, novými údaji Wikidata (P17, P19, P641, P397, P2044), GeoNames + Countries (pozemní sousedství), PubChem a obrazovými daty Flagpedia (https://flagpedia.net/download/api; ověřené pruhy a oficiální potvrzení barev Litvy a Arménie). Výpočty, seřazení a pravdivost se následně ověřily samostatným kontrolním průchodem. U odhadů je přímo v otázce tolerance. Zdroje odkrytých odpovědí jsou pod informačním tlačítkem, mimo vlastní hru. Nová sada používá nový klíč rozehrané hry; uložená data první sady se nemažou.
