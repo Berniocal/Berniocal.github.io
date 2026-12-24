@@ -1,0 +1,26 @@
+{
+  "id": "/hry/deset-na-tahu/",
+  "name": "Deset na tahu",
+  "short_name": "Deset na tahu",
+  "description": "Animovaný český kvíz, 100 karet s deseti odpověďmi.",
+  "lang": "cs",
+  "start_url": "/hry/deset-na-tahu/",
+  "scope": "/hry/deset-na-tahu/",
+  "display": "standalone",
+  "background_color": "#10282c",
+  "theme_color": "#162d32",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
+}
