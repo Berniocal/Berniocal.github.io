@@ -1,9 +1,12 @@
-/* Cache only this game. Never touch other Bernio apps' offline data. */
-const CACHE='bernio-deset-na-tahu-v3', PREFIX='bernio-deset-na-tahu-', BASE=new URL('./',self.location.href);
-const FILES=['./','index.html','flags.js','cards.js','engine.js','game.js','style.css','pwa.js','manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href);
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+/* One complete, versioned offline bundle. Never touch other Bernio apps. */
+const VERSION=4, PREFIX='bernio-deset-na-tahu-', CACHE=PREFIX+'v'+VERSION, BASE=new URL('./',self.location.href);
+const versioned=p=>{const u=new URL(p,BASE);u.searchParams.set('v',VERSION);return u.href;};
+const INDEX=versioned('index.html');
+const FILES=['index.html','flags.js','cards.js','engine.js','game.js','style.css','pwa.js','manifest.webmanifest'].map(versioned).concat(['icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href));
+self.addEventListener('install',event=>event.waitUntil((async()=>{const existed=await caches.has(CACHE),cache=await caches.open(CACHE);try{await cache.addAll(FILES.map(url=>new Request(url,{cache:'reload'})));const index=await cache.match(INDEX);if(!index||!(await index.text()).includes('name="bernio-release" content="'+VERSION+'"'))throw Error('Incomplete release');}catch(error){if(!existed)await caches.delete(CACHE);throw error;}await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
+self.addEventListener('message',event=>{if(event.data?.type==='BERNIO_VERSION')event.ports[0]?.postMessage({version:VERSION});});
 self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==BASE.origin||!u.pathname.startsWith(BASE.pathname))return;
- if(r.mode==='navigate'){event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(new URL('index.html',BASE).href);return cached||fetch(r);})());return;}
- if(FILES.includes(u.href)){event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(r);return cached||fetch(r);})());}
+ if(r.mode==='navigate'){event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(INDEX);if(Number(u.searchParams.get('v'))>VERSION){try{const fresh=await fetch(r,{cache:'reload'});if(fresh.ok)return fresh;}catch{}}return cached||fetch(r);})());return;}
+ if(FILES.includes(u.href)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(r))||fetch(r);})());}
 });
