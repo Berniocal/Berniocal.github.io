@@ -32,3 +32,6 @@ Původních 100 karet ponecháno beze změny. Nových 100 (1 000 odpovědí) je 
 
 ## Vydání 6: otázky jednotlivě
 Podle pokynu Jana nahrazeno všech 59 porovnávacích karet (dvojice, vzájemné pořadí, stejná čeleď dvou zvířat) samostatnými otázkami a tvrzeními. Celkem stále 200 karet. Pravidla pro všechny další změny: [QUESTION-RULES.md](QUESTION-RULES.md). Původní znění změněných karet je pouze kompatibilní záloha pro již zodpovězené žetony a jejich historii; při nové hře se nepoužívá. Aktualizace nemění skóre.
+
+## Vydání 7: jednotlivé položky, témata a pořadí
+Odstraněno dalších 79 karet s párováním tvrzení nebo obtížnými názvy čeledí. Každý žeton je samostatný objekt; otázka buď žádá konkrétní odpověď, nebo určuje společnou podmínku pro výběr pravdivých položek. Stále 200 karet a 120 unikátních vlajek. Po dokončení kola se otevře celkové skóre seřazené podle připsaných bodů, včetně shodného pořadí. Více témat lze zvolit nativními zaškrtávátky; hlavní zaškrtávátko Všechny má i částečný stav. Starší uložené partie a historie mají kompatibilní původní znění již rozehraných odpovědí.
