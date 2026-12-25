@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {troopGroups} from './map-art.mjs';
+let cells=[{id:'a',owner:0,troops:8},{id:'b',owner:0,troops:2},{id:'c',owner:1,troops:4},{id:'d',owner:-1,troops:0}];
+const draft=[{from:'a',to:'b',n:3},{from:'a',to:'c',n:2},{from:'a',to:'d',n:1},{from:'b',to:'c',n:2}];
+const kinds=Object.fromEntries(cells.map(c=>[c.id,troopGroups(c,draft,0)]));
+assert.deepEqual(kinds.a,[{kind:'free',n:2}]);assert.deepEqual(kinds.b,[{kind:'move',n:3}]);assert.deepEqual(kinds.c,[{kind:'free',n:4},{kind:'attack',n:4}]);assert.deepEqual(kinds.d,[{kind:'attack',n:1}]);
+assert.equal(kinds.a[0].n+kinds.b[0].n+kinds.c[1].n+kinds.d[0].n,10);
+assert.deepEqual(troopGroups(cells[1],[{from:'a',to:'b',n:3}],0),[{kind:'free',n:2},{kind:'move',n:3}]);
+assert.deepEqual(troopGroups(cells[0],[],0),[{kind:'free',n:8}]);
+assert.deepEqual(troopGroups(cells[2],[],0),[{kind:'free',n:4}]);
+assert.deepEqual(troopGroups(cells[3],[],0),[]);
+console.log('PASS private free/move/attack display groups, conservation, defending troops, empty target, reroute/clear restores counts.');
