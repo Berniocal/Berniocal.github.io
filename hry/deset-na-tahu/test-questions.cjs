@@ -62,3 +62,24 @@ for(let i=0;i<active.length;i++){
 }
 assert.equal(active[21].question,'Mají tyto hory více než 6 000 m n. m.?');
 console.log('104 yes/no questions, 1,040 independently judged truth values; all original facts, sources and IDs unchanged.');
+
+// Release 13: exactly two open actor cards change; every item names a role and film.
+// Keep the original questions only for already scored snapshots.
+const v12=JSON.parse(JSON.stringify(active));
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-actors.js','utf8'),ctx);
+const v13=ctx.window.QUIZ_CARDS, oldFilm=ctx.window.QUIZ_LEGACY_V12;
+assert.equal(Object.keys(oldFilm).length,2);
+assert.equal(v13.length,250);assert.equal(v13.filter(c=>c.mode==='yesno').length,104);
+assert.equal(v13.flatMap(c=>c.items).length,2500);
+assert.equal(JSON.stringify(v13.map(c=>c.id)),JSON.stringify(v12.map(c=>c.id)));
+for(let i=0;i<v13.length;i++){
+ const c=v13[i];if(oldFilm[i]){
+  assert.equal(JSON.stringify(oldFilm[i]),JSON.stringify(v12[i]));
+  assert.equal(c.question,'Kdo hrál tuto filmovou postavu?');assert.equal(c.mode,'oral');
+  assert.equal(c.items.length,10);assert.equal(new Set(c.items.map(x=>x.answer)).size,10);
+  for(const x of c.items){assert.equal(x.clue,x.role+'\n'+x.film);assert.ok(x.role&&x.film&&x.source.startsWith('https://'));assert.ok(!/^Např\./i.test(x.answer));}
+ }else assert.equal(JSON.stringify(c),JSON.stringify(v12[i]));
+}
+assert(!v13.some(c=>/Jmenuj jednoho herce/i.test(c.question)));
+assert.equal(v13[139].items[0].answer,'Tom Hanks');assert.equal(v13[140].items[2].answer,'Kate Winslet');
+console.log('20 verified film roles, 2 changed cards, 248 unchanged, stable IDs and legacy snapshots.');
