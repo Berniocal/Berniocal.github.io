@@ -45,3 +45,19 @@
 .battle-origin-note{text-anchor:middle;dominant-baseline:middle;font-weight:800;font-size:6.5px;fill:#fff6e5;stroke:#253139;stroke-width:1.55;paint-order:stroke;pointer-events:none}
 
 #replayClock{font-size:10px;color:var(--muted);white-space:nowrap}
+/* Cosmetic race selection: art is the actual board sprite, not a separate image. */
+.race-icon{display:inline-block;width:28px;height:28px;flex:none;vertical-align:middle;overflow:visible}
+.race-home,.race-chip{display:flex;align-items:center;gap:6px;min-width:0;text-align:left}
+.race-home{width:100%;justify-content:center;min-height:44px;background:var(--surface2)}
+.race-chip{grid-column:2/-1;justify-self:start;max-width:100%;border-radius:8px;padding:1px 6px;font-size:12px;min-height:28px;color:var(--ink);background:var(--surface2)}
+.race-chip .race-icon{width:23px;height:23px}.race-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.race-chip.editable::after,.race-home::after{content:'▾';color:var(--muted);padding:0 2px}
+#raceDialog{width:min(96vw,650px);padding:14px;max-height:92dvh}
+.race-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.race-option{display:grid;justify-items:center;align-content:start;gap:3px;padding:6px;min-width:0;text-align:center;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+.race-option.chosen{border:2px solid var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.race-option-art{display:flex;justify-content:center;align-items:center;gap:7px}
+.race-option-art .race-icon{width:clamp(38px,12vw,65px);height:clamp(38px,12vw,65px)}
+.race-option strong{font-size:14px}.race-option small{font-size:10px;color:var(--muted);line-height:1.15;overflow-wrap:anywhere}
+@media(min-width:620px){.race-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.replay-race-label{display:flex;align-items:center;gap:3px;flex-wrap:wrap}.replay-race-label .race-icon{width:20px;height:20px}.replay-race-label span{min-width:0;overflow-wrap:anywhere}

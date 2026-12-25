@@ -1,3 +1,4 @@
+import {raceArt,raceId,baseArt,unitArt} from './races.mjs';
 /* Original miniature map illustrations. Vector artwork stays sharp when zoomed
    and is part of the offline bundle; no network images or emoji fonts. */
 const NS='http://www.w3.org/2000/svg';
@@ -11,7 +12,7 @@ const symbols={
  <path d="M4 13v-3l4 2V9l4 2V7l4 2v3l4-2V7l4-2v4l4-2v5l-12 8Z" fill="#f3e5c4"/>
  <path d="M13 28v-6l3-1.6 3 1.5v6.2L16 29Z" fill="#39484c"/>
  <path d="M16 13V0.8" stroke="#29363c" stroke-width="1.7"/>
- <path d="M17 1.4 27 3l-2.9 3.2L17 7Z" fill="#d95d40"/>`,
+ <path d="M17 1.4 27 3l-2.9 3.2L17 7Z" fill="var(--uniform,#d95d40)"/>`,
  barracks:`<ellipse cx="16" cy="27.8" rx="14" ry="3" fill="#12242a" opacity=".32" stroke="none"/>
  <path d="M4 12 16 6l12 6v13l-12 6-12-6Z" fill="#c1b19a"/>
  <path d="M4 12 16 19v12L4 25Z" fill="#9d927a"/>
@@ -86,12 +87,19 @@ export function addTerrainArt(defs){
 }
 export function addMapArt(defs){
  addTerrainArt(defs);
- for(const [name,markup] of Object.entries(symbols)){
+ for(const [name,markup] of Object.entries({...symbols,...raceArt})){
   const symbol=create('symbol',{id:'uz-art-'+name,viewBox:'0 0 32 32',overflow:'visible'});
   symbol.innerHTML='<g stroke="#29383a" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round">'+markup+'</g>';
   defs.append(symbol);
  }
 }
+// Standalone previews work before the main game SVG (and its defs) exists.
+export function racePreview(race,color='#2dd4bf',type='unit'){
+ const id=type==='base'?baseArt(race):unitArt(race),icon=create('svg',{viewBox:'0 0 32 32','aria-hidden':'true',class:'race-icon','data-race':raceId(race),'data-art':id});
+ icon.style.setProperty('--uniform',color);icon.innerHTML='<g stroke="#29383a" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round">'+(symbols[id]||raceArt[id])+'</g>';
+ return icon;
+}
+export function raceFor(group,ownerRace,ownRace){return raceId(group.kind==='free'?ownerRace:ownRace)}
 export function sprite(name,x,y,width,height=width,cls='map-art'){
  return create('use',{href:'#uz-art-'+name,x,y,width,height,class:cls,'aria-hidden':'true','pointer-events':'none'});
 }
@@ -119,14 +127,14 @@ function badge(group,x,y,w,h,kind){
  group.append(g);
 }
 export const uniformColor=(group,ownerColor,ownColor)=>group.kind==='free'?(ownerColor||'#a7a48c'):(ownColor||'#a7a48c');
-export function troops(svg,{x,y,groups,building,neutral,cellId,ownerColor,ownColor}){
+export function troops(svg,{x,y,groups,building,neutral,cellId,ownerColor,ownColor,ownerRace,ownRace}){
  if(!groups.length)return;
  const g=create('g',{class:'troop-group','data-unit-cell':cellId,'pointer-events':'none','aria-hidden':'true'});
  const multiple=groups.length>1;
  if(!multiple){
   const k=groups[0],text=String(k.n),size=building?13:(text.length>2?17:20),cy=y+(building?10:1);
   const badgeW=Math.min(21,Math.max(11,text.length*6.1+5)),height=building?12:14,total=size+badgeW-1,left=x-total/2;
-  const soldier=sprite('soldier',left,cy-size/2,size,size,'unit-figure');
+  const race=raceFor(k,ownerRace,ownRace),soldier=sprite(unitArt(race),left,cy-size/2,size,size,'unit-figure');soldier.dataset.race=race;
   soldier.style.setProperty('--uniform',uniformColor(k,ownerColor,ownColor));soldier.dataset.kind=k.kind;
   g.append(soldier);badge(g,left+size-1,cy,badgeW,height,k);
  }else{
@@ -135,7 +143,7 @@ export function troops(svg,{x,y,groups,building,neutral,cellId,ownerColor,ownCol
   const widths=groups.map(k=>Math.min(16,Math.max(11,String(k.n).length*5.2+4))),total=widths.reduce((a,b)=>a+b,0)+2;
   const size=building?12:15,cy=y+12;let left=x-total/2;
   groups.forEach((k,i)=>{
-    const soldier=sprite('soldier',left+widths[i]/2-size/2,cy-7-size,size,size,'unit-figure');
+    const race=raceFor(k,ownerRace,ownRace),soldier=sprite(unitArt(race),left+widths[i]/2-size/2,cy-7-size,size,size,'unit-figure');soldier.dataset.race=race;
     soldier.style.setProperty('--uniform',uniformColor(k,ownerColor,ownColor));soldier.dataset.kind=k.kind;
     g.append(soldier);badge(g,left,cy,widths[i],11,k);left+=widths[i]+2;
   });
