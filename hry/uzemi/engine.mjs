@@ -1,0 +1,117 @@
+export const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+export const COLORS=['#2dd4bf','#fb7185','#60a5fa','#fbbf24','#a78bfa','#a3e635','#f472b6','#fb923c','#22d3ee','#c084fc','#4ade80','#e5e7eb'];
+export const MAPS={open:'Otevřená krajina',mountain:'Horské průsmyky',tunnel:'Tunelová síť'};
+export const key=(q,r)=>q+','+r;
+export const dist=(q,r)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));
+export const edge=(a,b)=>[a,b].sort().join('|');
+export const ring=n=>{let q=-n,r=n;const result=[];for(const [dq,dr] of DIRS)for(let k=0;k<n;k++){result.push(key(q,r));q+=dq;r+=dr}return result};
+const cp=o=>JSON.parse(JSON.stringify(o));
+const group=(p)=>p.team>0?'T'+p.team:'P'+p.id;
+export function allied(s,a,b){return a>=0&&b>=0&&group(s.players[a])===group(s.players[b])}
+export function generateMap(players,settings={}){
+  const count=players.length;
+  if(count<2||count>12)throw new Error('Zvol 2–12 účastníků.');
+  const size=Math.max(count>8?6:4,Math.min(8,Number(settings.size)||5));
+  const map=MAPS[settings.map]?settings.map:'open';
+  const cells={};for(let q=-size;q<=size;q++)for(let r=-size;r<=size;r++)if(dist(q,r)<=size){const id=key(q,r);cells[id]={id,q,r,owner:-1,troops:0,type:'plain',base:null}}
+  const border=ring(size);players.forEach((p,i)=>{const c=cells[border[Math.round(i*border.length/count)%border.length]];c.owner=i;c.base=i;c.type='base';c.troops=settings.start??5});
+  const free=id=>cells[id]&&cells[id].type==='plain';
+  const walls=[],tunnels=[],patrols=[];
+  const place=(id,type,troops=0)=>{if(!free(id))return false;Object.assign(cells[id],{type,troops});return true};
+  const middle=ring(2);for(let i=0;i<6;i++)place(middle[i*2],'village',2);
+  for(const id of ring(1))place(id,'fort',0);
+  place('0,0','barracks',2);
+  if(size>=5){for(let i=0;i<6;i++)place(ring(size-1)[Math.floor(i*(size-1)+((size-1)/2))],'barracks',1)}
+  if(map==='mountain'){
+    for(let i=0;i<6;i++){const [dq,dr]=DIRS[i];place(key(dq*3,dr*3),'mountain');if(size>=6)place(key(dq*4,dr*4),'mountain')}
+    const rr=ring(3);for(let i=0;i<6;i++){const a=rr[i*3+1],b=rr[i*3+2];if(cells[a]?.type!=='mountain'&&cells[b]?.type!=='mountain')walls.push(edge(a,b))}
+  }
+  if(map==='tunnel'){
+    const rr=ring(size-1);for(let i=0;i<3;i++){const a=rr[i*(size-1)],b=rr[(i+3)*(size-1)];if(place(a,'tunnel')&&place(b,'tunnel'))tunnels.push([a,b])}
+  }
+  // Two mirrored, publicly marked neutral patrols; they stay on neutral land.
+  if(size>=4){for(const i of [1,4]){const rr=ring(3),a=rr[i*3+1],b=rr[i*3+2];if(free(a)&&free(b)&&!walls.includes(edge(a,b))){cells[a].troops=1;patrols.push({path:[a,b],at:0,alive:true})}}}
+  return {version:1,players:players.map((p,i)=>({...p,id:i,color:COLORS[i],team:Number(p.team)||0})),settings:{map,size,rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
+}
+export function neighbors(s,id){const c=s.cells[id];if(!c||c.type==='mountain')return [];const result=DIRS.map(([q,r])=>key(c.q+q,c.r+r)).filter(n=>s.cells[n]&&s.cells[n].type!=='mountain'&&!s.walls.includes(edge(id,n)));for(const [a,b] of s.tunnels){if(a===id)result.push(b);else if(b===id)result.push(a)}return [...new Set(result)]}
+export function ownArea(s,id,p){if(s.cells[id]?.owner!==p)return new Set();const seen=new Set([id]),q=[id];for(let i=0;i<q.length;i++)for(const n of neighbors(s,q[i]))if(s.cells[n].owner===p&&!seen.has(n)){seen.add(n);q.push(n)}return seen}
+export function validDest(s,p,from,to){if(!s.cells[from]||s.cells[from].owner!==p||!s.cells[to]||from===to||s.cells[to].type==='mountain')return false;const t=s.cells[to];if(t.owner===p)return ownArea(s,from,p).has(to);if(t.base!==null||allied(s,p,t.owner))return false;return neighbors(s,from).includes(to)}
+export function validateOrders(s,p,orders){if(!Array.isArray(orders)||orders.length>1500||!s.players[p]||s.finished)return false;const used={};for(const o of orders){if(!o||!Number.isSafeInteger(o.n)||o.n<=0||typeof o.from!=='string'||typeof o.to!=='string'||!validDest(s,p,o.from,o.to))return false;used[o.from]=(used[o.from]||0)+o.n;if(used[o.from]>s.cells[o.from].troops)return false}return true}
+const allocate=(entries,total)=>{const sum=entries.reduce((a,e)=>a+e.n,0);if(!sum)return entries.map(e=>({...e,n:0}));const out=entries.map((e,i)=>({...e,n:Math.floor(e.n*total/sum),frac:e.n*total%sum,i}));let rest=total-out.reduce((a,e)=>a+e.n,0);for(const v of [...out].sort((a,b)=>b.frac-a.frac||a.i-b.i)){if(rest<=0)break;if(v.n<entries[v.i].n){v.n++;rest--}}return out.map(({frac,i,...e})=>e)};
+const playerRep=()=>({won:[],lost:[],attacks:[],casualties:{},stranded:0});
+function addLoss(reports,p,other,side,n){if(p<0||!n)return;const r=reports[p];const row=r.casualties[other]??=( {killed:0,lost:0} );row[side]+=n}
+export function resolve(s,byPlayer={}){
+  if(s.finished)throw new Error('Hra skončila.');
+  for(const p of s.players)if(!validateOrders(s,p.id,byPlayer[p.id]||[]))throw new Error('Neplatný tah: '+p.name);
+  const next=cp(s),reports=s.players.map(playerRep),inbound={},retreat=[];
+  // All departures first, all friendly movement second; no player can use incoming troops in this turn.
+  for(const p of s.players)for(const o of byPlayer[p.id]||[]){next.cells[o.from].troops-=o.n;(inbound[o.to]??=[]).push({...o,p:p.id})}
+  for(const [id,arr] of Object.entries(inbound))for(const o of arr)if(s.cells[id].owner===o.p)next.cells[id].troops+=o.n;
+  // Neutral patrols follow a fixed route before combat, if both cells remain neutral.
+  for(const pt of next.patrols){if(!pt.alive)continue;const a=pt.path[pt.at],j=(pt.at+1)%pt.path.length,b=pt.path[j];if(next.cells[a].owner!==-1||next.cells[a].troops<=0){pt.alive=false;continue}if(next.cells[b].owner===-1&&neighbors(s,a).includes(b)){next.cells[a].troops--;next.cells[b].troops++;pt.at=j}}
+  for(const id of Object.keys(inbound).sort()){
+    const c=next.cells[id],owner=s.cells[id].owner,attacks=inbound[id].filter(o=>o.p!==owner);
+    if(!attacks.length)continue;
+    const def=c.troops,base=c.type==='fort'?2:1,teams=new Map();
+    for(const o of attacks){const g=group(s.players[o.p]);if(!teams.has(g))teams.set(g,[]);teams.get(g).push(o)}
+    const sides=[{key:'def',entries:[{p:owner,from:id,n:def}],n:def,def:true},...Array.from(teams,([key,entries])=>({key,entries,n:entries.reduce((a,o)=>a+o.n,0),def:false}))];
+    // Two-sided battle: actual troops cancel one for one. Multiple factions:
+    // each side loses up to the combined opposing troops; only a majority can survive.
+    const all=sides.reduce((a,side)=>a+side.n,0);
+    for(const side of sides){side.loss=Math.min(side.n,all-side.n);side.survivors=allocate(side.entries,side.n-side.loss);side.lossEntries=side.entries.map((o,i)=>({...o,n:o.n-side.survivors[i].n}))}
+    // Attribution is proportional to hostile forces, with a stable largest-remainder tie break.
+    for(const side of sides)for(const l of side.lossEntries){
+      const others=sides.filter(x=>x!==side).flatMap(x=>x.entries).filter(e=>e.n>0);
+      for(const credit of allocate(others,l.n)){addLoss(reports,l.p,credit.p,'lost',credit.n);addLoss(reports,credit.p,l.p,'killed',credit.n)}
+    }
+    const winner=sides.find(x=>!x.def&&x.n>all-x.n+base);
+    let captor=-1;
+    if(winner){
+      const totals={};for(const o of winner.entries)totals[o.p]=(totals[o.p]||0)+o.n;
+      const rank=Object.entries(totals).sort((a,b)=>b[1]-a[1]||Number(a[0])-Number(b[0]));
+      // Allied attackers cooperate; equal contributions assign land to lowest seat index.
+      captor=Number(rank[0][0]);c.owner=captor;c.troops=winner.survivors.filter(o=>o.p===captor).reduce((a,o)=>a+o.n,0);retreat.push(...winner.survivors.filter(o=>o.p!==captor&&o.n>0));
+      if(owner>=0)reports[owner].lost.push({id,to:captor});
+      reports[captor].won.push({id,from:owner});
+    }else c.troops=sides[0].survivors[0].n;
+    for(const side of sides.filter(x=>!x.def)){
+      const players=[...new Set(side.entries.map(o=>o.p))];for(const p of players){
+        reports[p].attacks.push({id,against:owner,won:side===winner,own:side.entries.filter(o=>o.p===p).reduce((a,o)=>a+o.n,0),remaining:side.survivors.filter(o=>o.p===p).reduce((a,o)=>a+o.n,0),captor});
+      }
+      if(side!==winner)retreat.push(...side.survivors.filter(o=>o.n>0));
+    }
+    if(owner>=0)reports[owner].attacks.push({id,defending:true,against:[...new Set(attacks.map(a=>a.p))],won:captor===-1,own:def,remaining:captor===-1?c.troops:0,captor});
+  }
+  // Survivors return to origin if held. If captured, retreat to a surviving adjacent
+  // owned cell, otherwise lost (never teleport to base).
+  for(const o of retreat){const c=next.cells[o.from];if(c.owner===o.p)c.troops+=o.n;else {const dest=neighbors(next,o.from).sort().find(id=>next.cells[id].owner===o.p);if(dest)next.cells[dest].troops+=o.n;else reports[o.p].stranded+=o.n}}
+  for(const pt of next.patrols){const c=next.cells[pt.path[pt.at]];if(c.owner!==-1||c.troops<=0)pt.alive=false}
+  const played=next.round;
+  if(played>=next.settings.rounds)next.finished=true;else{
+    next.round++;
+    for(const c of Object.values(next.cells))if(c.owner>=0){if(c.type==='base')c.troops+=3;else if(c.type==='barracks'||c.type==='village')c.troops++}
+  }
+  return {state:next,reports,played};
+}
+export function ranking(s){
+  const rows=s.players.map(p=>({id:p.id,name:p.name,team:p.team,color:p.color,tiles:0,points:0,troops:0}));
+  for(const c of Object.values(s.cells))if(c.owner>=0){const r=rows[c.owner];r.tiles++;r.points+=dist(c.q,c.r)<=1?2:1;r.troops+=c.troops}
+  const teams=new Map();for(const r of rows){const g=group(s.players[r.id]);if(!teams.has(g))teams.set(g,{key:g,team:r.team,points:0,tiles:0,members:[]});const t=teams.get(g);t.points+=r.points;t.tiles+=r.tiles;t.members.push(r)}
+  return [...teams.values()].sort((a,b)=>b.points-a.points||b.tiles-a.tiles||a.key.localeCompare(b.key));
+}
+export function botOrders(s,p,level='medium'){
+  const orders=[],cells=Object.values(s.cells).filter(c=>c.owner===p),remaining=Object.fromEntries(cells.map(c=>[c.id,c.troops]));
+  const priority=c=>({barracks:7,village:6,fort:3,tunnel:2,plain:0}[c.type]||0)+(s.settings.size-dist(c.q,c.r))*.3;
+  const targets=Object.values(s.cells).filter(c=>c.owner!==p&&c.base===null&&c.type!=='mountain'&&!allied(s,p,c.owner));
+  if(level==='hard'){
+    for(const c of cells){const threat=neighbors(s,c.id).filter(n=>s.cells[n].owner>=0&&!allied(s,p,s.cells[n].owner)).reduce((a,n)=>a+s.cells[n].troops,0);
+      remaining[c.id]=Math.max(0,c.troops-Math.min(c.troops,Math.ceil(threat*.35)))}
+  }
+  const candidates=targets.map(t=>{const src=neighbors(s,t.id).filter(n=>s.cells[n].owner===p),need=t.troops+(t.type==='fort'?2:1)+1;return {t,src,need,score:priority(t)+ (t.owner>=0?2:0)-need*.55}}).filter(x=>x.src.length);
+  candidates.sort((a,b)=>level==='easy'?a.t.id.localeCompare(b.t.id):b.score-a.score||a.t.id.localeCompare(b.t.id));
+  for(const a of candidates){let need=a.need;if(a.src.reduce((n,id)=>n+remaining[id],0)<need)continue;for(const id of a.src.sort((x,y)=>remaining[y]-remaining[x]||x.localeCompare(y))){const n=Math.min(need,remaining[id]);if(n){orders.push({from:id,to:a.t.id,n});remaining[id]-=n;need-=n}if(!need)break}if(level==='easy')break}
+  for(const c of cells){if(remaining[c.id]<1)continue;const reachable=ownArea(s,c.id,p);const fronts=[...reachable].map(id=>({id,score:Math.max(-100,...neighbors(s,id).filter(n=>targets.some(t=>t.id===n)).map(n=>priority(s.cells[n])-s.cells[n].troops*.6))})).filter(x=>x.id!==c.id&&x.score>-100).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+    if(fronts.length&&(!neighbors(s,c.id).some(id=>targets.some(t=>t.id===id))||s.cells[c.id].type==='base')){orders.push({from:c.id,to:fronts[0].id,n:remaining[c.id]});remaining[c.id]=0}
+  }
+  return orders;
+}

@@ -1,0 +1,46 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a22"><meta name="bernio-release" content="1"><title>Území | Bernio</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=1"></head><body>
+<header><a class="brand" href="/">bernio<span> / hry</span></a><h1>Území</h1><div class="top-actions"><button id="theme" title="Světlý / tmavý režim" aria-label="Přepnout vzhled">☀</button><button id="rulesBtn" title="Pravidla">?</button></div></header>
+<main>
+<section id="home" class="screen home">
+<div class="intro"><span class="eyebrow">STRATEGICKÁ HRA</span><h2>Ovládni území.</h2><p>Tajné tahy. Známá pravidla. Žádná náhoda.</p><div class="hero-hex"><svg viewBox="0 0 220 130" aria-hidden="true"><path d="M56 18 82 33 82 63 56 78 30 63 30 33Z" fill="#2dd4bf"/><path d="M108 18 134 33 134 63 108 78 82 63 82 33Z" fill="#537365"/><path d="M160 18 186 33 186 63 160 78 134 63 134 33Z" fill="#fb7185"/><path d="M82 63 108 78 108 108 82 123 56 108 56 78Z" fill="#2dd4bf" opacity=".8"/><path d="M134 63 160 78 160 108 134 123 108 108 108 78Z" fill="#e1ba65"/><text x="56" y="52">5</text><text x="108" y="52">2</text><text x="160" y="52">3</text><text x="82" y="98">2</text><text x="134" y="98">⚑</text></svg></div></div>
+<label>Jméno hráče<input id="name" maxlength="24" placeholder="Tvé jméno" autocomplete="nickname" value="Hráč"></label>
+<button id="newOnline" class="primary large">Založit hru</button>
+<div class="join-row"><input id="joinCode" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Kód místnosti"><button id="joinOnline" class="large">Připojit se</button></div>
+<button id="joinQR" class="subtle">Připojit přes QR bez internetu</button>
+<button id="newLocal" class="large secondary">Hrát na tomto zařízení</button>
+<p class="tiny">2–12 hráčů • Wi-Fi • Počítačoví soupeři • PWA</p>
+</section>
+<section id="lobby" class="screen lobby" hidden>
+<div class="screen-head"><div><span class="eyebrow" id="lobbyKind">MÍSTNOST</span><h2 id="lobbyTitle">Příprava hry</h2></div><button id="backHome">Zpět</button></div>
+<div id="codeBox" class="room-code" hidden><span>KÓD MÍSTNOSTI</span><strong id="roomCode">00000</strong><button id="copyCode">Kopírovat</button><button id="offerQR">QR bez internetu</button></div>
+<p id="networkStatus" role="status" class="tiny"></p>
+<div id="playersList" class="roster"></div>
+<div id="hostSettings">
+<div class="row"><button id="addBot">+ Počítač</button><button id="addHuman">+ Hráč</button></div>
+<div class="setting-grid">
+<label>Hra<select id="teamMode"><option value="ffa">Všichni proti všem</option><option value="team">Týmy</option></select></label>
+<label>Mapa<select id="map"><option value="open">Otevřená krajina</option><option value="mountain">Horské průsmyky</option><option value="tunnel">Tunelová síť</option></select></label>
+<label>Velikost<select id="size"><option value="4">Malá</option><option value="5" selected>Střední</option><option value="6">Velká</option><option value="8">Obrovská</option></select></label>
+<label>Počet kol<input id="rounds" type="number" min="3" max="50" value="12"></label>
+<label>Čas na kolo<select id="limit"><option value="0">Bez limitu</option><option value="30">30 sekund</option><option value="60">1 minuta</option><option value="90">1,5 minuty</option><option value="120">2 minuty</option><option value="180">3 minuty</option><option value="300">5 minut</option></select></label>
+<label>Startovní vojáci<input id="start" type="number" min="2" max="20" value="5"></label>
+</div><button id="startGame" class="primary large">Začít hru</button>
+</div><p id="lobbyError" class="error" role="alert"></p>
+</section>
+<section id="game" class="screen game" hidden>
+<div class="gamebar"><div><span id="roundLabel">Kolo 1 / 12</span><strong id="who"></strong></div><div><span id="timer" class="timer"></span><span id="readyState"></span></div><button id="rankingBtn">Pořadí</button><button id="leaveGame" aria-label="Opustit hru">×</button></div>
+<div class="game-layout">
+<div class="map-area"><div class="map-toolbar"><span id="mapLabel"></span><div><button id="zoomOut" aria-label="Zmenšit mapu">−</button><button id="zoomReset" aria-label="Přizpůsobit">⌗</button><button id="zoomIn" aria-label="Zvětšit mapu">+</button></div></div>
+<div id="mapScroll" class="map-scroll"><svg id="board" aria-label="Herní mapa" role="group" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="legend"><span>⚑ Základna +3</span><span>✚ Kasárna +1</span><span>⌂ Osada +1</span><span>⬟ Pevnost +1 obrana</span><span>▲ Hory</span><span>⇄ Tunel</span><span>━ Hradba</span></div></div>
+<aside class="control"><div id="selection" class="selection"><h3 id="selectionTitle">Vyber své políčko</h3><div id="tileInfo" class="tiny">Klepni na jednotky a naplánuj tah.</div><div id="sourceControls" hidden><label id="batchLabel">Jednotky<select id="batch"></select></label><div class="quantity"><button id="less">−</button><input id="qty" type="range" min="1" max="1" value="1" aria-label="Počet vojáků"><output id="qtyValue">1</output><button id="more">+</button></div><button id="allQty" class="subtle">Všichni</button><button id="cancelSelection" class="subtle">Zrušit výběr</button></div></div>
+<div class="plan-head"><strong>Naplánované tahy <span id="planCount">0</span></strong><button id="clearOrders">Smazat</button></div><div id="planList" class="plan-list"></div>
+<div id="gameMessage" role="status" class="tiny"></div><button id="readyBtn" class="primary large">Hotovo</button></aside>
+</div></section>
+</main>
+<dialog id="qrDialog"><div class="dialog-head"><h2>QR spojení</h2><button class="close" data-close="qrDialog">×</button></div><p id="qrText">Načítám…</p><canvas id="qrCanvas" hidden></canvas><video id="qrVideo" playsinline muted hidden></video><textarea id="qrValue" rows="3" placeholder="Připojovací kód" hidden></textarea><div class="row"><button id="qrScan">Skenovat</button><button id="qrCopy">Kopírovat kód</button><button id="qrPaste">Vložit kód</button></div><button id="qrUse" hidden class="primary">Použít vložený kód</button></dialog>
+<dialog id="reportDialog"><div class="dialog-head"><h2 id="reportTitle">Souhrn kola</h2><button class="close" data-close="reportDialog">×</button></div><div id="reportBody"></div><button data-close="reportDialog" class="primary large">Pokračovat</button></dialog>
+<dialog id="rankDialog"><div class="dialog-head"><h2 id="rankTitle">Pořadí</h2><button class="close" data-close="rankDialog">×</button></div><div id="rankBody"></div><button data-close="rankDialog" class="primary large">Zavřít</button><button id="newGameRank" hidden>Nová hra</button></dialog>
+<dialog id="handoffDialog"><h2 id="nextPlayer">Další hráč</h2><p>Předej zařízení. Rozpracované tahy ostatních jsou skryté.</p><button id="handoffOK" class="primary large">Jsem připraven</button></dialog>
+<dialog id="rulesDialog"><div class="dialog-head"><h2>Pravidla</h2><button class="close" data-close="rulesDialog">×</button></div><div class="rules"><p>Vyber vlastní políčko, počet jednotek a cíl. Vlastní propojené území dovoluje libovolný přesun; na cizí území útoč jen sousedními políčky. Každý voják může udělat jediný tah. Před Hotovo můžeš příkazy měnit přes plánovaný cíl.</p><p>Všichni volí současně. Nejprve se provedou přesuny a odchody, pak boje. Základní obrana je 1 (pevnost 2); skuteční vojáci se odečítají jeden za jednoho. Na prázdné políčko stačí 2. Při remíze zůstává majitel. Základny jsou nedobytné.</p><p>V boji více stran přežije pouze strana s početní převahou nad všemi ostatními; při remíze nedojde k dobytí. Spojenci nemohou na sebe útočit; přes spojenecké území zatím nelze cestovat, společné útoky se sčítají. Území získá spojenec s největším příspěvkem (při rovnosti pořadí hráčů), přeživší spojenecké jednotky ustoupí. Přeživší útočníci při neúspěchu ustoupí do původního nebo nejbližšího vlastního sousedního políčka; jinak jsou ztraceni.</p><p>Základna po kole vytváří 3 vojáky, kasárna a osady 1. Hory a hradby brání pohybu, dvojice tunelů spojuje vzdálená políčka. Neutrální hlídky mají pevnou trasu. Po posledním kole rozhoduje počet bodů (střed 2, ostatní území 1).</p></div><button data-close="rulesDialog" class="primary large">Rozumím</button></dialog>
+<script src="../piskvorky/vendor/peerjs-1.5.5.min.js" defer></script><script src="../piskvorky/vendor/jsqr.js" defer></script><script type="module" src="app.mjs?v=1"></script></body></html>
