@@ -47,3 +47,6 @@ Startovací stránka již nečeká na síťový dotaz, registraci service worker
 
 ## Vydání 11: 250 okruhů a neopakování
 Přidáno 44 karet (440 položek), předchozích 206 beze změny. Nové tematické okruhy: Česko 10, Jídlo 8, Osobnosti 8, Kultura 8, Vesmír 4, Svět kolem nás 4 a Historie 2. Zdroje u jednotlivých odpovědí: GeoNames, Wikidata (věcné vlastnosti), české a zahraniční oficiální instituce, NASA/IAU, VisitCzechia a USDA. Prohlížeč si pamatuje skutečně zobrazené okruhy podle stabilního ID a vybírá s nejnižším počtem zobrazení. Stejné téma se tedy nevrací před vyčerpáním dostupných nehraných karet; změna tématu ani nová hra nevymaže historii. Uložení z dřívější verze zachová dostupnou rozehranou partii, dávno ukončené partie před zavedením paměti ale není možné zpětně zjistit.
+
+## Vydání 12: každá položka je otázka ano/ne
+Všech 104 karet s jednotnou podmínkou (1 040 položek) je explicitně přeformulováno na otázku ano/ne. Odkrytí ukáže pravdivost a případný údaj; hráč následně sám označí správnost své vyslovené odpovědi. Kladné i záporné tvrzení může přinést bod. Ostatních 146 karet, všechny údaje a zdroje, stabilní identifikátory a uložená historie i skóre se nemění.
