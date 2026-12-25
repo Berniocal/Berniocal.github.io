@@ -83,3 +83,22 @@ for(let i=0;i<v13.length;i++){
 assert(!v13.some(c=>/Jmenuj jednoho herce/i.test(c.question)));
 assert.equal(v13[139].items[0].answer,'Tom Hanks');assert.equal(v13[140].items[2].answer,'Kate Winslet');
 console.log('20 verified film roles, 2 changed cards, 248 unchanged, stable IDs and legacy snapshots.');
+
+// Release 14: eliminate mechanical orientation/letter/pattern drills.
+const pre14=JSON.parse(JSON.stringify(v13));
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-social.js','utf8'),ctx);
+const v14=ctx.window.QUIZ_CARDS, oldLogic=ctx.window.QUIZ_LEGACY_V13;
+assert.deepEqual(Object.keys(oldLogic).map(Number),[85,192,193,194,195,196,197,198,199]);
+assert.equal(v14.length,250);assert.equal(v14.flatMap(c=>c.items).length,2500);
+assert.equal(v14.filter(c=>c.category==='Logika').length,5);
+assert.equal(JSON.stringify(v14.map(c=>c.id)),JSON.stringify(pre14.map(c=>c.id)));
+for(let i=0;i<v14.length;i++){
+ const c=v14[i];
+ if(oldLogic[i]){
+  assert.equal(JSON.stringify(oldLogic[i]),JSON.stringify(pre14[i]));
+  assert.notEqual(c.category,'Logika');assert.equal(c.mode,'oral');
+  assert.equal(c.items.length,10);assert.ok(c.items.every(x=>x.clue&&x.answer&&x.source.startsWith('https://')));
+ }else assert.equal(JSON.stringify(c),JSON.stringify(pre14[i]));
+}
+assert(!v14.some(c=>/Kam se díváš|Kde skončíš vůči startu|Čtou se tato slova stejně i odzadu/i.test(c.question)));
+console.log('90 new sourced items, 9 mechanical rounds removed, 241 unchanged; '+v14.filter(c=>c.mode==='yesno').length+' yes/no cards.');

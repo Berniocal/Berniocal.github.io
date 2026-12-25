@@ -53,3 +53,6 @@ Všech 104 karet s jednotnou podmínkou (1 040 položek) je explicitně přeform
 
 ### Verze 13 – filmové role
 Dva nejednoznačné filmové okruhy (20 položek) v aktivním balíčku byly nahrazeny konkrétními rolemi s úplnými názvy filmů a ověřeným hercem či herečkou. Staré znění zůstane pouze v již zodpovězených rozehraných kolech a jejich undo snímcích. Ostatních 248 okruhů, počty zobrazení, ID, skóre a herní ovládání zůstávají stejné.
+
+### Verze 14 – společenský kvíz místo drilu
+Devět mechanických logických okruhů nahrazeno 90 ověřenými položkami o příslovích, měnách, českých památkách, jídle, sportu a filmových rolích. Celkem stále 250 okruhů. Zachována rozehraná kola, uložené skóre a evidence zobrazení; dosud nehrané karty respektují vybraná témata.

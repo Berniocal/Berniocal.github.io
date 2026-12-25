@@ -23,7 +23,7 @@ Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem do
 - Při úpravě zachovat skóre, rozehranou hru a data uživatele. U již zodpovězené změněné karty ponechat původní znění jen pro bezpečné dohrání a zpět; nový balíček obsahuje výhradně aktuální karty. Při aktualizaci zvýšit všechny verze offline balíčku, testovat mobilní rozložení a skutečné nasazení na Berniu.
 
 ## Logika a obrysy států (25. 12. 2026)
-- Logika není školní matematika: žádné výpočty procent, slev, zlomků, násobků, převodů jednotek ani obdobné početní drily. Používat krátké samostatné hádanky, úsudek, orientaci, slovní hříčky, vzory a dedukci.
+- Logika není školní matematika: žádné výpočty procent, slev, zlomků, násobků, převodů jednotek ani obdobné početní drily. Používat krátké skutečné hádanky, smysluplné slovní hříčky a běžný úsudek. Žádné otáčení podle světových stran, čtvrtotáčky, kroky po mřížce, mechanické posloupnosti písmen/symbolů, čtení pozpátku, mechanickou záměnu písmen ani umělé logické drily.
 - Poznávání států podle skutečného severně orientovaného obrysu patří do Zeměpisu. Zobrazit siluetu bez názvu a možnosti, odpověď hráč říká nahlas. Používat ověřená geografická data (Natural Earth), obrys přizpůsobit rozměrům žetonu bez deformace; vzdálené zámořské části nezmenšují hlavní obrys. Vše dostupné offline.
 - **U obrysů států dávat přednost přístupným, všeobecně známým zemím:** Česko, jeho sousedé, typické evropské země a známé velké či charakteristické státy světa (USA, Kanada, Itálie, Řecko atd.). Nepřidávat méně známé státy jen pro zaplnění balíčku; 30–40 dobře rozpoznatelných obrysů stačí.
 
@@ -40,3 +40,6 @@ Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem do
 - Neptat se „Jmenuj jednoho herce nebo herečku z filmu“, pokud by odpověď ukazovala jen jedno libovolné jméno. U obecné otázky na obsazení by seznam uznatelných odpovědí musel být úplný nebo jasně omezený na všechny hlavní role.
 - Přednost má jednoznačná otevřená otázka „Kdo hrál tuto filmovou postavu?“ nebo opačně „Jakou konkrétní hlavní postavu hrál tento herec v uvedeném filmu?“. U každé položky uvést skutečný název filmu a jméno postavy, případně herce; neprozrazovat odpověď a při dvojroli, více filmových verzích nebo různých věkových podobách postavy přesně určit zamýšlenou roli.
 - Vybírat známé hlavní a výrazné postavy z českých či celosvětově známých filmů. Ověřit každou dvojici postava–herec konkrétním obsazením (NFA, ČT, AFI, BFI, oficiální filmové nebo distribuční zdroje). Zobrazit celý název filmu a postavu čitelně i na úzkém mobilu. Odpověď je jméno skutečného herce či herečky, nikoli libovolný příklad.
+
+## Společenský kvíz, nikoli dril (25. 12. 2026)
+- Nepoužívat úlohy typu „Stojíš čelem na západ, otočíš se dvakrát vlevo…“, pohybové instrukce, školní početní úlohy ani opakování mechanických vzorů. Nahradit je přirozenými otázkami ze všeobecného přehledu, české kultury, jídla, sportu a světa. Skutečné hádanky a smysluplné slovní hry mohou zůstat.
