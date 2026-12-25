@@ -27,3 +27,6 @@ main{max-width:980px}.turn-bar{display:flex;align-items:center;gap:12px;padding:
 .score-winner{color:var(--sun);font-weight:800;font-size:1.15rem;overflow-wrap:anywhere}
 .score-winner[hidden]{display:none}
 @media(max-width:600px){.topics{padding:5px 8px 8px}.setup .topic-choice{font-size:.87rem;gap:6px;padding:7px 2px}.topic-grid{gap:0 6px}.score-rows{max-height:49dvh}.score-row{padding:8px 9px;gap:7px}.score-row .score-value{font-size:1.08rem}}
+
+/* Map silhouettes are transparent, not rectangular flags. */
+.shape-chip .flag-picture{filter:none;border-radius:0}.answer-shape{box-shadow:none;max-height:180px;max-width:min(100%,260px);width:260px;height:180px}
