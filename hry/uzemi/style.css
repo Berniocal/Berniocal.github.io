@@ -11,3 +11,9 @@
 /* A distinct, directly accessible pairing action on the start screen. */
 .qr-entry{display:flex;align-items:center;justify-content:center;gap:8px}
 .qr-entry svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}
+
+/* Miniature board art: every ornament is click-through; the count always has
+   a separate high-contrast badge, including on pale or saturated territory. */
+.map-art,.unit-figure,.troop-group{pointer-events:none}.troop-count{fill:#fff;font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.legend .legend-art{width:19px;height:19px;min-width:19px;display:inline-block;flex:none;overflow:visible}.legend .legend-art use{pointer-events:none}
+@media(max-width:760px){.legend .legend-art{width:16px;height:16px;min-width:16px}.legend span{gap:3px}}

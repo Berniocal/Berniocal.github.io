@@ -1,11 +1,12 @@
 import {COLORS,MAPS,generateMap,neighbors,ownArea,validDest,validateOrders,resolve,ranking,botOrders,dist} from './engine.mjs';
 import {Network,roomCode,FIVE} from './net.mjs';
 import {drawCode,QRCamera} from './qr.mjs';
+import {addMapArt,artTypes,sprite,mapLegend,troops} from './map-art.mjs';
 const $=id=>document.getElementById(id), E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e},SVG='http://www.w3.org/2000/svg',S=(tag,attrs={})=>{const el=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
 const str=(id)=>$(id).value, trimName=v=>String(v||'Hráč').trim().slice(0,24)||'Hráč', safeStore=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}, getStore=k=>{try{return localStorage.getItem(k)}catch{return null}};
 let mode='home',role='local',net=null,code='',roster=[],state=null,me=0,draft=[],orders={},readySet=new Set(),deadline=0,roundStart=0,locked=false,selected=null,zoom=1,screen='home',remoteId=null,localPlayers=[],localIndex=0,localReports={},camera=null,qrOutput='',qrStage='',qrGeneratedId=0,animationTimer=null,settling=false,theme=getStore('bernio-uzemi-theme')==='light'?'light':'dark';
 let syncPending=new Map(),syncRound=0,syncStarted=0,syncLast=0,guestSync=0,waitingSync=false;
-const types={base:'⚑',barracks:'✚',village:'⌂',fort:'⬟',mountain:'▲',tunnel:'⇄'}, labels={base:'Základna',barracks:'Kasárna',village:'Osada',fort:'Pevnost',mountain:'Hory',tunnel:'Tunel',plain:'Políčko'};
+const types=new Set(artTypes), labels={base:'Základna',barracks:'Kasárna',village:'Osada',fort:'Pevnost',mountain:'Hory',tunnel:'Tunel',plain:'Políčko'};
 const coord=id=>{const c=state?.cells[id];return c?String.fromCharCode(65+c.q+state.settings.size)+(c.r+state.settings.size+1):id};
 const pname=p=>p<0?'Neutrální':state?.players[p]?.name||roster[p]?.name||'Hráč';
 const profile=trimName(getStore('bernio-uzemi-name')||'Hráč');$('name').value=profile;
@@ -166,20 +167,19 @@ const vertices=c=>{const [x,y]=center(c);return Array.from({length:6},(_,i)=>{co
 function renderBoard(){
   if(!state)return;const svg=$('board'),cells=Object.values(state.cells);const all=cells.flatMap(vertices),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),minX=Math.min(...xs)-6,minY=Math.min(...ys)-6,w=Math.max(...xs)-minX+6,h=Math.max(...ys)-minY+6;
   svg.setAttribute('viewBox',[minX,minY,w,h].join(' '));svg.style.width=zoom*100+'%';svg.setAttribute('aria-label','Mapa '+MAPS[state.settings.map]);svg.replaceChildren();
-  const defs=S('defs');const m=S('marker',{id:'arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'4',markerHeight:'4',orient:'auto-start-reverse'});m.append(S('path',{d:'M0 0L10 5 0 10Z',fill:'#fff'}));defs.append(m);svg.append(defs);
+  const defs=S('defs');const m=S('marker',{id:'arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'4',markerHeight:'4',orient:'auto-start-reverse'});m.append(S('path',{d:'M0 0L10 5 0 10Z',fill:'#fff'}));defs.append(m);addMapArt(defs);svg.append(defs);mapLegend(document.querySelector('.legend'));
   const batch=selectedBatch(),eligible=id=>batch&&(validDest(state,me,batch.from,id)||(batch.kind==='plan'&&batch.from===id));
   for(const c of cells){
     const planned=draft.filter(o=>o.to===c.id).reduce((n,o)=>n+o.n,0),depart=draft.filter(o=>o.from===c.id).reduce((n,o)=>n+o.n,0);
     const [x,y]=center(c),points=vertices(c).map(p=>p.join(',')).join(' '),fill=c.type==='mountain'?'var(--mountain)':c.owner>=0?state.players[c.owner].color:'var(--neutral)';
     const poly=S('polygon',{points,fill,class:'hex'+(eligible(c.id)?' valid':'')+(selected?.id===c.id?' selected':''),'data-cell':c.id,tabindex:c.type==='mountain'?-1:0,role:'button','aria-label':labels[c.type]+' '+coord(c.id)+', '+pname(c.owner)+', '+c.troops+' vojáků'+(planned?', plánováno '+planned:'')});
     poly.addEventListener('click',()=>tapCell(c.id));poly.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapCell(c.id)}});svg.append(poly);
-    const neutral=c.owner<0;
-    if(types[c.type]){const el=S('text',{x,y:y-(c.type==='mountain'?0:8),class:'hex-symbol '+(c.type==='mountain'?'hex-mountain':neutral?'hex-neutral':'')});el.textContent=types[c.type];svg.append(el)}
+    const neutral=c.owner<0,building=types.has(c.type),count=c.owner===me?Math.max(0,c.troops-depart)+planned:c.troops;
+    if(building){const size=c.type==='mountain'?31:27;svg.append(sprite(c.type,x-size/2,y-(c.type==='mountain'||(!count&&!planned)?size/2:20),size,size,'map-art art-'+c.type))}
     if(c.type!=='mountain'){
-      const count=c.owner===me?Math.max(0,c.troops-depart)+planned:c.troops;
       const val=count?String(count):(!count&&planned&&c.owner!==me?'+'+planned:'');
-      if(val){const txt=S('text',{x,y:y+(types[c.type]?8:0),class:'hex-text '+(neutral?'hex-neutral':'')});txt.textContent=val;svg.append(txt)}
-      if(planned){const p=S('circle',{cx:x+12,cy:y-11,r:3.3,fill:'#fff',class:'map-center-mark'});svg.append(p);if(c.owner!==me&&count){const t=S('text',{x:x+10,y:y+13,class:'order-label'});t.textContent='+'+planned;svg.append(t)}}
+      if(val)troops(svg,{x,y,count:val,building,neutral,planned:!count&&planned>0});
+      if(planned){const p=S('circle',{cx:x+12,cy:y-12,r:2.6,fill:'#fff',class:'map-center-mark'});svg.append(p);if(c.owner!==me&&count){const t=S('text',{x:x+11,y:y+18,class:'order-label'});t.textContent='+'+planned;svg.append(t)}}
       if(dist(c.q,c.r)<=1){const p=S('circle',{cx:x-10,cy:y-11,r:2.4,class:'map-center-mark'});svg.append(p)}
     }
   }
@@ -229,4 +229,4 @@ $('qrCopy').onclick=async()=>{try{const value=$('qrValue').value;await navigator
 async function useToken(token){try{if(qrStage==='host'){await net.finish(token);$('qrText').textContent='Čekám na přímé spojení…'}else if(qrStage==='guest'){const desc=await net.answer(token);code=net.code;renderLobby();qrSetOutput(desc,'Ukaž odpověď hostiteli, aby ji naskenoval.');qrStage='answer';$('qrScan').hidden=true;$('qrPaste').hidden=true;$('qrUse').hidden=true}}catch(e){$('qrText').textContent=e.message;$('qrScan').hidden=false;$('qrCanvas').hidden=!qrOutput}}
 $('qrDialog').addEventListener('close',stopCamera);
 const join=new URLSearchParams(location.search).get('join');if(FIVE.test(join||''))$('joinCode').value=join;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=4').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=5').catch(()=>{});
