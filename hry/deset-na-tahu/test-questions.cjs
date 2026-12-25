@@ -38,3 +38,27 @@ assert.ok(extra.every(c=>!(/dvojic|pořadí|procent|zlomk|počít/i.test(c.quest
 const counts=Object.fromEntries([...new Set(extra.map(c=>c.category))].map(k=>[k,extra.filter(c=>c.category===k).length]));
 assert.deepEqual(counts,{'Česko':10,'Jídlo':8,'Osobnosti':8,'Kultura':8,'Vesmír':4,'Svět kolem nás':4,'Historie':2});
 console.log('44 new rounds with 440 sourced entries, categories balanced. Total 250.');
+
+// Release 12: every shared condition is a spoken yes/no question. No true-only
+// selection remains. The raw facts (including explanations and sources) stay byte-identical.
+const raw=JSON.parse(JSON.stringify(cards));
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-yesno.js','utf8'),ctx);
+const active=ctx.window.QUIZ_CARDS;
+assert.equal(active.length,250);
+assert.equal(active.filter(c=>c.mode==='yesno').length,104);
+assert.equal(active.filter(c=>c.mode==='select').length,0);
+for(let i=0;i<active.length;i++){
+ const c=active[i],old=raw[i];
+ if(old.mode==='select'){
+   assert.equal(c.kind,'Ano/ne');
+   assert.equal(c.mode,'yesno');
+   assert.match(c.question,/\?$/);
+   assert.ok(!/^(Kter|Kdo|Komu|Kde|Města|Prezidenti|Naděje)/i.test(c.question),c.question);
+   assert.equal(JSON.stringify(c.items),JSON.stringify(old.items));
+   assert.equal(c.id,old.id);assert.equal(c.category,old.category);
+   for(const x of c.items)assert.equal(x.correct,x.answer.startsWith('Ano'));
+   assert.ok(c.items.some(x=>x.correct)&&c.items.some(x=>!x.correct));
+ }else assert.equal(JSON.stringify(c),JSON.stringify(old));
+}
+assert.equal(active[21].question,'Mají tyto hory více než 6 000 m n. m.?');
+console.log('104 yes/no questions, 1,040 independently judged truth values; all original facts, sources and IDs unchanged.');
