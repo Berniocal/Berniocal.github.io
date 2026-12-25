@@ -19,6 +19,16 @@ assert.equal(Object.keys(ctx.window.QUIZ_LEGACY_V7).length,14);
 assert.equal(cards.filter(c=>c.category==='Logika').length,14);
 for(const [i,old] of Object.entries(ctx.window.QUIZ_LEGACY_V7)){assert.equal(cards[i].id,old.id);assert.equal(cards[i].category,'Logika');assert.notEqual(cards[i].question,old.question);}
 assert.ok(cards.filter(c=>c.category==='Logika').every(c=>!(/procent|sleva|zlomk|úhlopříč|násobek|kolik (korun|minut|hodin)|šance vytáhnout/i.test(c.question))));
-const shapes=cards.flatMap(c=>c.items.filter(x=>x.shape).map(x=>[c,x]));assert.equal(shapes.length,60);assert.equal(new Set(shapes.map(([,x])=>x.shape)).size,60);assert.equal(new Set(shapes.map(([,x])=>ctx.window.QUIZ_SHAPES[x.shape])).size,60);
+const shapes=cards.flatMap(c=>c.items.filter(x=>x.shape).map(x=>[c,x]));assert.equal(shapes.length,40);assert.equal(new Set(shapes.map(([,x])=>x.shape)).size,40);assert.equal(new Set(shapes.map(([,x])=>ctx.window.QUIZ_SHAPES[x.shape])).size,40);
 for(const [c,x] of shapes){assert.equal(c.category,'Zeměpis');assert.equal(c.mode,'oral');assert.ok(ctx.window.QUIZ_SHAPES[x.shape].startsWith('data:image/png;base64,'));assert.ok(x.source.includes('naturalearthdata.com'));assert.ok(!x.clue.includes(x.answer));}
-console.log('14 rewritten logic cards, 60 distinct geography silhouettes, prior card indexes retained.');
+console.log('14 rewritten logic cards, 40 distinct geography silhouettes, prior card indexes retained.');
+
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/legacy-v8.js','utf8'),ctx);
+assert.equal(Object.keys(ctx.window.QUIZ_LEGACY_V8).length,6);
+assert.equal(Object.keys(ctx.window.QUIZ_SHAPES).length,40);
+const codes=new Set(shapes.map(([,x])=>x.shape));
+for(const code of ['USA','CAN','CZE','SVK','POL','DEU','AUT','ITA','GRC','FRA','ESP','GBR'])assert.ok(codes.has(code));
+for(const code of ['PRY','KHM','GHA','LAO','BOL'])assert.ok(!codes.has(code));
+for(const [i,c] of Object.entries(ctx.window.QUIZ_LEGACY_V8)){assert.equal(cards[i].id,c.id);for(const x of c.items)assert.ok((ctx.window.QUIZ_SHAPES[x.shape]||ctx.window.QUIZ_LEGACY_SHAPES[x.shape]).startsWith('data:image/png;base64,'));}
+assert.equal(cards[204].question,'Které státy přímo sousedí s Německem?');assert.equal(cards[205].question,'Které státy nemají moře?');
+console.log('Curated 40 shapes, two general geography cards, six legacy cards and corresponding pictures.');

@@ -25,3 +25,4 @@ Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem do
 ## Logika a obrysy států (25. 12. 2026)
 - Logika není školní matematika: žádné výpočty procent, slev, zlomků, násobků, převodů jednotek ani obdobné početní drily. Používat krátké samostatné hádanky, úsudek, orientaci, slovní hříčky, vzory a dedukci.
 - Poznávání států podle skutečného severně orientovaného obrysu patří do Zeměpisu. Zobrazit siluetu bez názvu a možnosti, odpověď hráč říká nahlas. Používat ověřená geografická data (Natural Earth), obrys přizpůsobit rozměrům žetonu bez deformace; vzdálené zámořské části nezmenšují hlavní obrys. Vše dostupné offline.
+- **U obrysů států dávat přednost přístupným, všeobecně známým zemím:** Česko, jeho sousedé, typické evropské země a známé velké či charakteristické státy světa (USA, Kanada, Itálie, Řecko atd.). Nepřidávat méně známé státy jen pro zaplnění balíčku; 30–40 dobře rozpoznatelných obrysů stačí.
