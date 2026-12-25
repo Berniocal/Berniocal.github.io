@@ -1,0 +1,20 @@
+# Pravidla tvorby Deset na tahu (Jan Bernard)
+
+Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem doplňovat; při rozporu má přednost novější pokyn.
+
+## Otázky
+- Vlastní přirozeně formulované české kvízové otázky, nikoli kopie komerčního balíčku Desítka.
+- Jedna otázka uprostřed, přesně deset samostatných položek (žetonů). Každá položka je řešitelná sama, bez znalosti ostatních žetonů.
+- **Neporovnávat dvojice položek.** Žádné „který ze dvou je starší/větší“, „která ze dvou památek je na seznamu UNESCO“, „která událost nastala dříve“, porovnávání dvou zvířat ani relativní pořadí ostatních položek na kartě.
+- Povoleny jsou otevřené otázky na jednotlivý objekt, ověřování jednotlivých tvrzení (např. událost – rok, kniha – autor), příslušnost k přesně určené množině (např. zda je památka na seznamu světového dědictví UNESCO, zda se jedná o div světa, zda jde o savce) a jednoznačná pevná podmínka (např. zda má stát přes 10 milionů obyvatel). Rozlišit antické a novodobé divy světa.
+- Výběrové karty mají přiměřený, proměnlivý počet správných možností; hráč odpovídá na každou zvlášť. Neprozrazovat odpověď v položce samotné. Špatná tvrzení mají být uvěřitelná, ne nesmyslná; žádné levné nebo triviální přehazování podobných slov.
+- Otázky na světové dědictví UNESCO se týkají výhradně českých památek. Zápis ověřit v oficiálním seznamu UNESCO pro Česko, včetně rozsahu zapsaných areálů.
+- Vlajky zobrazovat skutečnými obrázky s otázkou, kterému státu patří, nikoli se ptát na barvu jednotlivých pruhů. Obrázky musí fungovat i offline.
+- Střídat tematické okruhy a typy znalostí, rozumně odstupňovat náročnost. Zbytečně neopakovat tutéž znalost. Čísla a odhady používat smysluplně; u odhadu uvést toleranci.
+
+## Ověření a nasazení
+- Každou odpověď ověřit ke stavu roku 2026 proti spolehlivému zdroji, přednostně oficiální databázi, nebo přesným nezávislým výpočtem. U proměnlivých a historických údajů uvést období, jednotku a jasnou definici (např. rok premiéry není rok výroby filmu).
+- Nevymýšlet fakta. Nejasný, sporný nebo víceznačný údaj raději nahradit. U seznamů UNESCO rozlišovat samostatný zápis a součást širší památky.
+- Uložit zdroj u odpovědi a kontrolní doklad, zkontrolovat správná/nesprávná tvrzení, deset různých položek a vyloučit porovnávací karty z aktivního balíčku.
+- Jednoduchá, čistá mobilní hrací plocha bez pouček kolem, stejně velké dlaždice, nahoře jen aktuální hráč, krátké oznámení střídání, tlačítko Ukončit tah. Neměnit schválené ovládání bez pokynu.
+- Při úpravě zachovat skóre, rozehranou hru a data uživatele. U již zodpovězené změněné karty ponechat původní znění jen pro bezpečné dohrání a zpět; nový balíček obsahuje výhradně aktuální karty. Při aktualizaci zvýšit všechny verze offline balíčku, testovat mobilní rozložení a skutečné nasazení na Berniu.

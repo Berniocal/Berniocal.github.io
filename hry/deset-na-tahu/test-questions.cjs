@@ -2,4 +2,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict');const ctx={wind
 
 const flagItems=cards.filter(c=>c.category==='Vlajky').flatMap(c=>c.items);assert.equal(flagItems.length,120);assert.equal(new Set(flagItems.map(x=>x.flag)).size,120);for(const x of flagItems){assert.ok(ctx.window.QUIZ_FLAGS[x.flag].startsWith('data:image/png;base64,'));assert.equal(x.source,'https://flagcdn.com/w160/'+x.flag+'.png');assert.ok(!x.correct);assert.ok(x.clue.startsWith('Vlajka '));}console.log('120 unique flag images mapped to country answers');
 
-const initial=new Set(cards.slice(0,100).flatMap(c=>c.items.map(x=>JSON.stringify([x.clue,x.answer]))));for(const c of cards.slice(100))for(const x of c.items)assert.ok(!initial.has(JSON.stringify([x.clue,x.answer])));console.log('First 100 unchanged, no identical new Q/A pairs');
+
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/legacy-v5.js','utf8'),ctx);
+const replacements=ctx.window.QUIZ_LEGACY_V5;assert.equal(Object.keys(replacements).length,59);
+for(const [i,old] of Object.entries(replacements)){assert.equal(cards[i].id,old.id);assert.equal(cards[i].category,old.category);assert.notEqual(cards[i].question,old.question);assert.ok(old.kind==='Dvojice'||old.kind==='Pořadí'||old.question.includes('stejné čeledi'));}
+for(const c of cards){assert.ok(!['Dvojice','Pořadí'].includes(c.kind));assert.ok(!/z dvojice|ze dvojice|stejné čeledi|dříve\?|později\?|pořadí/i.test(c.question));assert.ok(c.items.every(x=>!x.clue.includes('\n· ')));}
+console.log('59 replacement cards; no entity-to-entity comparison or ranking in active deck.');

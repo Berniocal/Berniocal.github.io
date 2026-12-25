@@ -3,10 +3,11 @@ const $=id=>document.getElementById(id), E=window.QuizEngine,cards=window.QUIZ_C
 const cells=[[1,1],[1,2],[1,3],[2,1],[2,3],[3,1],[3,3],[4,1],[4,2],[4,3]];
 let state=null,history=[],selected=null,revealed=false,lastRound=-1,flashTimer=null;
 const currentCard=()=>state.cardOverride?.index===state.index?state.cardOverride.card:cards[state.order[state.index]];
-function store(){try{localStorage.setItem(key,JSON.stringify({state,history}));}catch{}}
+function store(){try{localStorage.setItem(key,JSON.stringify({state,history,release:6}));}catch{}}
 function valid(data){return data?.state?.v===1&&data.state.order.every(i=>Number.isInteger(i)&&cards[i]);}
 function migrate(s){const c=legacy[String(s.order[s.index])];if(c&&s.results.some(Boolean))s.cardOverride={index:s.index,card:c};return s;}
-function restore(){try{const data=JSON.parse(localStorage.getItem(key));if(valid(data)){state=data.state;history=data.history||[];if(E.expandDeck(state,history,cards))store();return true;}if(data!==null)return false;const prev=JSON.parse(localStorage.getItem('bernio-deset-v2'));if(valid(prev)){state=migrate(prev.state);history=(prev.history||[]).map(migrate);E.expandDeck(state,history,cards);store();return true;}}catch{}return false;}
+function preserveV5(state,history){const snapshots=[state,...history],played=new Set(snapshots.filter(s=>s.results.some(Boolean)).map(s=>s.index));for(const s of snapshots){const old=window.QUIZ_LEGACY_V5?.[s.order[s.index]];if(old&&played.has(s.index)&&s.cardOverride?.index!==s.index)s.cardOverride={index:s.index,card:old};}}
+function restore(){try{const data=JSON.parse(localStorage.getItem(key));if(valid(data)){state=data.state;history=data.history||[];if(data.release!==6){preserveV5(state,history);E.expandDeck(state,history,cards);store();}else if(E.expandDeck(state,history,cards))store();return true;}if(data!==null)return false;const prev=JSON.parse(localStorage.getItem('bernio-deset-v2'));if(valid(prev)){state=migrate(prev.state);history=(prev.history||[]).map(migrate);preserveV5(state,history);E.expandDeck(state,history,cards);store();return true;}}catch{}return false;}
 function flash(){if(state.phase!=='play')return;const f=$('turnFlash');clearTimeout(flashTimer);f.textContent='Na tahu: '+state.players[state.active].name;f.classList.remove('show');void f.offsetWidth;f.classList.add('show');flashTimer=setTimeout(()=>f.classList.remove('show'),1050);}
 function changedTurn(before){return state.phase==='play'&&(before.phase!=='play'||state.active!==before.active||state.round!==before.round);}
 function change(fn,...args){const before=state;history.push(JSON.parse(JSON.stringify(state)));if(history.length>35)history.shift();state=fn(state,...args);store();render();if(changedTurn(before))flash();}
