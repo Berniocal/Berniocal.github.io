@@ -87,7 +87,7 @@ export class Lan {
     ch.addEventListener('message',e=>{
       if(this.died||typeof e.data!=='string'||e.data.length>250000)return;
       let p;try{p=JSON.parse(e.data);}catch{return;}
-      if(!p||typeof p!=='object'||!['hello','lobby','state','draft','ready','round','leave','error'].includes(p.type))return;
+      if(!p||typeof p!=='object'||!['hello','lobby','state','draft','ready','round','leave','error','chunk','stateAck','syncReady'].includes(p.type))return;
       this.packet?.(p);
     });
   }

@@ -4,6 +4,7 @@ import {drawCode,QRCamera} from './qr.mjs';
 const $=id=>document.getElementById(id), E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e},SVG='http://www.w3.org/2000/svg',S=(tag,attrs={})=>{const el=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
 const str=(id)=>$(id).value, trimName=v=>String(v||'Hráč').trim().slice(0,24)||'Hráč', safeStore=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}, getStore=k=>{try{return localStorage.getItem(k)}catch{return null}};
 let mode='home',role='local',net=null,code='',roster=[],state=null,me=0,draft=[],orders={},readySet=new Set(),deadline=0,roundStart=0,locked=false,selected=null,zoom=1,screen='home',remoteId=null,localPlayers=[],localIndex=0,localReports={},camera=null,qrOutput='',qrStage='',qrGeneratedId=0,animationTimer=null,settling=false,theme=getStore('bernio-uzemi-theme')==='light'?'light':'dark';
+let syncPending=new Map(),syncRound=0,syncStarted=0,syncLast=0,guestSync=0,waitingSync=false;
 const types={base:'⚑',barracks:'✚',village:'⌂',fort:'⬟',mountain:'▲',tunnel:'⇄'}, labels={base:'Základna',barracks:'Kasárna',village:'Osada',fort:'Pevnost',mountain:'Hory',tunnel:'Tunel',plain:'Políčko'};
 const coord=id=>{const c=state?.cells[id];return c?String.fromCharCode(65+c.q+state.settings.size)+(c.r+state.settings.size+1):id};
 const pname=p=>p<0?'Neutrální':state?.players[p]?.name||roster[p]?.name||'Hráč';
@@ -19,7 +20,7 @@ function error(t){$('lobbyError').textContent=t||''}
 function status(t){$('networkStatus').textContent=t||''}
 function gameMsg(t){$('gameMessage').textContent=t||''}
 function currentName(){const n=trimName(str('name'));safeStore('bernio-uzemi-name',n);return n}
-function cleanUp(){net?.stop();net=null;stopCamera();closeDialog('qrDialog');closeDialog('reportDialog');closeDialog('rankDialog');closeDialog('handoffDialog');clearInterval(animationTimer);state=null;draft=[];orders={};readySet.clear();deadline=0;settling=false;locked=false;selected=null;remoteId=null;roster=[];mode='home';show('home')}
+function cleanUp(){syncPending.clear();syncRound=guestSync=0;waitingSync=false;net?.stop();net=null;stopCamera();closeDialog('qrDialog');closeDialog('reportDialog');closeDialog('rankDialog');closeDialog('handoffDialog');clearInterval(animationTimer);state=null;draft=[];orders={};readySet.clear();deadline=0;settling=false;locked=false;selected=null;remoteId=null;roster=[];mode='home';show('home')}
 function readSettings(){return {map:str('map'),size:+str('size'),rounds:Math.max(3,Math.min(50,+str('rounds')||12)),limit:+str('limit'),start:Math.max(2,Math.min(20,+str('start')||5)),teamMode:str('teamMode')}}
 function applySettings(s){for(const k of ['map','size','rounds','limit','start','teamMode'])if(s[k]!==undefined)$(k).value=String(s[k])}
 function rosterPublic(){return roster.map(({name,kind,level,team,offline},id)=>({id,name,kind,level,team,offline:!!offline}))}
@@ -39,7 +40,7 @@ function renderLobby(){
   })
 }
 function addBot(){if(roster.length>=12)return;roster.push({name:'Počítač '+(roster.filter(p=>p.kind==='bot').length+1),kind:'bot',level:'medium',team:0});renderLobby();publishLobby()}
-function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;$('guestQR').hidden=true;net.send(id,{type:'hello',name:currentName()});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){remoteId=null;if(!state)$('guestQR').hidden=false;status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];broadcastReady();maybeResolve()}}}})}
+function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;$('guestQR').hidden=true;net.send(id,{type:'hello',name:currentName(),protocol:4});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){remoteId=null;if(!state)$('guestQR').hidden=false;status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];syncPending.delete(id);finishSync();broadcastReady();gameMsg(roster[i].name+' se odpojil.');maybeResolve()}}}})}
 function beginLobby(r){cleanUp();role=r;mode='lobby';error('');status('');code=r==='host'?roomCode():'';roster=r==='guest'?[]:[{name:currentName(),kind:'human',team:0}];if(r==='local')roster.push({name:'Počítač 1',kind:'bot',level:'medium',team:0});renderLobby()}
 $('newLocal').onclick=()=>beginLobby('local');
 $('newOnline').onclick=()=>{beginLobby('host');net=makeNet();try{net.online('host',code)}catch(e){status(e.message)}};
@@ -54,22 +55,42 @@ $('startGame').onclick=()=>{if(role==='guest'||roster.length<2)return;const s=re
 function receivePacket(id,p){
   if(role==='host'){
     if(p.type==='hello'&&!state&&roster.length<12&&!roster.some(x=>x.link===id)){
+      if(p.protocol!==4){net.send(id,{type:'error',message:'Obnov Území na obou telefonech na verzi 4.'});return}
       roster.push({name:trimName(p.name),kind:'human',team:0,link:id});renderLobby();publishLobby();return
     }
-    const idx=roster.findIndex(x=>x.link===id);if(!state||idx<1||p.round!==state.round||state.finished||readySet.has(idx))return;
+    const idx=roster.findIndex(x=>x.link===id);if(!state||idx<1||p.round!==state.round)return;
+    if(p.type==='stateAck'&&p.sync===syncRound){if(waitingSync){syncPending.delete(id);finishSync()}else sendSyncReady(id);return}
+    if(state.finished||readySet.has(idx))return;
     if((p.type==='draft'||p.type==='ready')&&validateOrders(state,idx,p.orders)){orders[idx]=p.orders;if(p.type==='ready'){readySet.add(idx);broadcastReady();maybeResolve()}}else if(p.type==='ready'){net.send(id,{type:'error',message:'Tah nebyl platný. Oprav plán.'})}
   }else if(role==='guest'&&id===remoteId){
     if(p.type==='lobby'&&!state){code=p.code;roster=p.roster;me=p.me;applySettings(p.settings);renderLobby();status('Připojeno. Čekám na začátek hry.')}
     if(p.type==='state'||p.type==='round'){
-      if(!p.state||!Array.isArray(p.state.players)||!p.state.players[p.me])return;
-      state=p.state;me=p.me;draft=[];selected=null;locked=state.finished;deadline=state.settings.limit&&!state.finished?performance.now()+Math.max(0,Number.isFinite(p.remainingMs)?p.remainingMs:state.settings.limit*1000):0;readySet=new Set(p.ready||[]);mode='game';show('game');renderGame();if(p.report)showReport(p.report,p.played);else if(state.finished)showRank(true);
+      if(!p.state||!Array.isArray(p.state.players)||!p.state.players[p.me]||!Number.isSafeInteger(p.sync)||p.sync<guestSync)return;
+      if(p.sync===guestSync){net.send(remoteId,{type:'stateAck',sync:p.sync,round:p.state.round});return}
+      state=p.state;me=p.me;guestSync=p.sync;syncLast=performance.now();draft=[];selected=null;locked=true;waitingSync=true;deadline=0;readySet=new Set(p.ready||[]);mode='game';show('game');renderGame();gameMsg('Mapa přijata. Čekám na ostatní hráče.');if(p.report)showReport(p.report,p.played);else if(state.finished)showRank(true);net.send(remoteId,{type:'stateAck',sync:guestSync,round:state.round});
     }
-    if(p.type==='ready'&&state&&p.round===state.round){readySet=new Set(p.ready||[]);locked=readySet.has(me);renderGame()}
+    if(p.type==='syncReady'&&state&&p.sync===guestSync&&p.round===state.round&&waitingSync){waitingSync=false;readySet=new Set(p.ready||[]);locked=state.finished||readySet.has(me);deadline=state.settings.limit&&!state.finished?performance.now()+Math.max(0,p.remainingMs||0):0;renderGame();gameMsg(state.finished?'Hra skončila.':'Vyber jednotky a naplánuj tah.')}
+    if(p.type==='ready'&&state&&p.round===state.round){readySet=new Set(p.ready||[]);locked=waitingSync||state.finished||readySet.has(me);renderGame()}
     if(p.type==='error'){if(state){locked=false;gameMsg(p.message);renderGame()}else error(p.message)}
   }
 }
 function broadcastReady(){if(role==='host'&&state){const msg={type:'ready',round:state.round,ready:[...readySet]};for(const p of roster)if(p.link)net.send(p.link,msg)}renderGame()}
-function sendState(type,report,played){if(role==='host'){const remainingMs=deadline?Math.max(0,deadline-performance.now()):0;const compatibleDeadline=deadline?Date.now()+remainingMs:0;roster.forEach((p,i)=>{if(p.link&&!p.offline)net.send(p.link,{type,state,me:i,ready:[...readySet],deadline:compatibleDeadline,remainingMs,report:report?.[i],played})})}}
+function sendState(type,report,played){
+ if(role!=='host')return;
+ syncPending.clear();syncRound++;syncStarted=syncLast=performance.now();
+ roster.forEach((p,i)=>{if(p.link&&!p.offline)syncPending.set(p.link,{type,state,me:i,ready:[...readySet],sync:syncRound,report:report?.[i],played})});
+ waitingSync=true;locked=true;deadline=0;renderGame();
+ for(const [id,p] of syncPending)net.send(id,p);
+ if(syncPending.size)gameMsg('Čekám na potvrzení mapy od ostatních hráčů…');
+ finishSync();
+}
+function sendSyncReady(id){net.send(id,{type:'syncReady',sync:syncRound,round:state.round,ready:[...readySet],remainingMs:deadline?Math.max(0,deadline-performance.now()):0})}
+function finishSync(){
+ if(role!=='host'||!waitingSync||syncPending.size)return;
+ waitingSync=false;locked=state.finished||readySet.has(me);roundStart=performance.now();deadline=state.settings.limit&&!state.finished?roundStart+state.settings.limit*1000:0;
+ for(const p of roster)if(p.link&&!p.offline)sendSyncReady(p.link);
+ net.closeSignaling();renderGame();gameMsg(state.finished?'Hra skončila.':'Vyber jednotky a naplánuj tah.');maybeResolve();
+}
 function startRound(first=false,report=null,played=null){
   orders={};readySet=new Set();settling=false;selected=null;draft=[];locked=state.finished;roundStart=performance.now();deadline=state.settings.limit&&!state.finished?roundStart+state.settings.limit*1000:0;
   if(!state.finished){for(const p of state.players){if(p.kind==='bot'){orders[p.id]=botOrders(state,p.id,p.level);readySet.add(p.id)}else if(roster[p.id]?.offline){orders[p.id]=[];readySet.add(p.id)}}}
@@ -78,9 +99,9 @@ function startRound(first=false,report=null,played=null){
   show('game');renderGame();sendState(first?'state':'round',report,played);
   if(report?.[me])showReport(report[me],played);
   else if(state.finished)showRank(true);
-  if(first&&!state.finished)gameMsg('Vyber vlastní jednotky a naplánuj tah.');
+  if(first&&!state.finished&&!waitingSync)gameMsg('Vyber vlastní jednotky a naplánuj tah.');
 }
-function maybeResolve(){if(role==='guest'||!state||state.finished||settling)return;if(readySet.size!==state.players.length)return;settling=true;try{const result=resolve(state,orders);state=result.state;startRound(false,result.reports,result.played)}catch(e){settling=false;gameMsg(e.message)}}
+function maybeResolve(){if(role==='guest'||!state||state.finished||settling||waitingSync)return;if(readySet.size!==state.players.length)return;settling=true;try{const result=resolve(state,orders);state=result.state;startRound(false,result.reports,result.played)}catch(e){settling=false;gameMsg(e.message)}}
 function changeDraft(){if(!state)return;if(!validateOrders(state,me,draft))throw new Error('Neplatný plán.');if(role==='guest')net.send(remoteId,{type:'draft',round:state.round,orders:draft});else orders[me]=draft.map(x=>({...x}));renderGame()}
 function submit(){
   if(!state||locked||state.finished||!validateOrders(state,me,draft))return;
@@ -92,7 +113,10 @@ function submit(){
 }
 $('handoffOK').onclick=()=>{closeDialog('handoffDialog');locked=false;deadline=state.settings.limit?performance.now()+state.settings.limit*1000:0;renderGame();if(localReports[me]&&state.round>1)showReport(localReports[me],state.round-1)};
 setInterval(()=>{
-  if(!state||state.finished||screen!=='game')return;
+  if(!state||screen!=='game')return;
+  if(role==='host'&&waitingSync){const now=performance.now();if(now-syncLast>1400){syncLast=now;for(const [id,p] of syncPending)net.send(id,p);if(now-syncStarted>8000)gameMsg('Mapa stále nepotvrzená: '+roster.filter(p=>syncPending.has(p.link)).map(p=>p.name).join(', ')+'. Zkontroluj jejich spojení.')}return}
+  if(role==='guest'&&waitingSync){const now=performance.now();if(now-syncLast>1400){syncLast=now;net.send(remoteId,{type:'stateAck',sync:guestSync,round:state.round})}return}
+  if(state.finished)return;
   $('timer').textContent=deadline?Math.max(0,Math.ceil((deadline-performance.now())/1000))+' s':'';
   if(deadline&&performance.now()>=deadline&&!settling){
     if(role==='guest'){return} // The host alone resolves expiry; the guest clock never auto-submits.
@@ -205,4 +229,4 @@ $('qrCopy').onclick=async()=>{try{const value=$('qrValue').value;await navigator
 async function useToken(token){try{if(qrStage==='host'){await net.finish(token);$('qrText').textContent='Čekám na přímé spojení…'}else if(qrStage==='guest'){const desc=await net.answer(token);code=net.code;renderLobby();qrSetOutput(desc,'Ukaž odpověď hostiteli, aby ji naskenoval.');qrStage='answer';$('qrScan').hidden=true;$('qrPaste').hidden=true;$('qrUse').hidden=true}}catch(e){$('qrText').textContent=e.message;$('qrScan').hidden=false;$('qrCanvas').hidden=!qrOutput}}
 $('qrDialog').addEventListener('close',stopCamera);
 const join=new URLSearchParams(location.search).get('join');if(FIVE.test(join||''))$('joinCode').value=join;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=3').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=4').catch(()=>{});
