@@ -26,7 +26,7 @@ function rosterPublic(){return roster.map(({name,kind,level,team,offline},id)=>(
 function publishLobby(){if(role==='host')for(const [id,p] of roster.entries())if(p.link)net.send(p.link,{type:'lobby',code,roster:rosterPublic(),settings:readSettings(),me:id})}
 function renderLobby(){
   show('lobby');$('lobbyKind').textContent=role==='local'?'MÍSTNÍ HRA':'MÍSTNOST';$('lobbyTitle').textContent=role==='guest'?'Čekání na zakladatele':'Příprava hry';$('hostSettings').hidden=role==='guest';$('codeBox').hidden=role==='local'||!code;
-  $('roomCode').textContent=code;$('offerQR').hidden=role!=='host';$('copyCode').hidden=role==='guest';$('addHuman').hidden=role!=='local';
+  $('roomCode').textContent=code;$('offerQR').hidden=role!=='host';$('copyCode').hidden=role==='guest';$('guestQR').hidden=role!=='guest'||!!remoteId;$('addHuman').hidden=role!=='local';
   $('addBot').disabled=roster.length>=12;$('addHuman').disabled=roster.length>=12;$('startGame').disabled=roster.length<2;
   const list=$('playersList');list.replaceChildren();
   roster.forEach((p,i)=>{
@@ -39,7 +39,7 @@ function renderLobby(){
   })
 }
 function addBot(){if(roster.length>=12)return;roster.push({name:'Počítač '+(roster.filter(p=>p.kind==='bot').length+1),kind:'bot',level:'medium',team:0});renderLobby();publishLobby()}
-function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;net.send(id,{type:'hello',name:currentName()});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];broadcastReady();maybeResolve()}}}})}
+function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;$('guestQR').hidden=true;net.send(id,{type:'hello',name:currentName()});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){remoteId=null;if(!state)$('guestQR').hidden=false;status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];broadcastReady();maybeResolve()}}}})}
 function beginLobby(r){cleanUp();role=r;mode='lobby';error('');status('');code=r==='host'?roomCode():'';roster=r==='guest'?[]:[{name:currentName(),kind:'human',team:0}];if(r==='local')roster.push({name:'Počítač 1',kind:'bot',level:'medium',team:0});renderLobby()}
 $('newLocal').onclick=()=>beginLobby('local');
 $('newOnline').onclick=()=>{beginLobby('host');net=makeNet();try{net.online('host',code)}catch(e){status(e.message)}};
@@ -186,12 +186,23 @@ function stopCamera(){camera?.stop();camera=null;$('qrVideo').hidden=true}
 function qrSetOutput(desc,msg){qrOutput=desc.qr||desc.text;$('qrValue').value=desc.text;$('qrValue').hidden=true;$('qrCanvas').hidden=false;drawCode($('qrCanvas'),qrOutput);$('qrText').textContent=msg;$('qrCopy').hidden=false}
 function qrStart(stage){stopCamera();qrStage=stage;qrOutput='';$('qrCanvas').hidden=true;$('qrValue').hidden=true;$('qrUse').hidden=true;$('qrCopy').hidden=true;$('qrScan').hidden=false;$('qrPaste').hidden=false;openDialog('qrDialog')}
 $('offerQR').onclick=async()=>{if(!net)net=makeNet();qrStart('host');$('qrText').textContent='Připravuji pozvánku…';try{const desc=await net.offer(code);qrSetOutput(desc,'Hostitel: nech dalšího hráče naskenovat tento QR. Poté naskenuj jeho odpověď.')}catch(e){$('qrText').textContent=e.message}};
-$('joinQR').onclick=()=>{beginLobby('guest');net=makeNet();qrStart('guest');$('qrText').textContent='Naskenuj pozvánku hostitele.'};
-$('qrScan').onclick=async()=>{stopCamera();$('qrVideo').hidden=false;try{camera=new QRCamera($('qrVideo'));await camera.open();await camera.scan(token=>{stopCamera();useToken(token)})}catch(e){stopCamera();$('qrText').textContent=e.message}};
-$('qrPaste').onclick=()=>{$('qrValue').hidden=false;$('qrValue').value='';$('qrUse').hidden=false;$('qrValue').focus()};
+function openGuestScan(fromHome){
+  beginLobby('guest');net=makeNet();if(fromHome)show('home');qrStart('guest');$('qrText').textContent='Namiř fotoaparát na QR pozvánku hostitele.';scanQR();
+}
+$('joinQR').onclick=()=>openGuestScan(true);
+$('guestQR').onclick=()=>openGuestScan(false);
+async function scanQR(){
+  stopCamera();$('qrCanvas').hidden=true;$('qrScan').hidden=true;$('qrVideo').hidden=false;
+  $('qrText').textContent=qrStage==='host'?'Namiř fotoaparát na odpověď dalšího hráče.':'Namiř fotoaparát na QR pozvánku hostitele.';
+  const mine=new QRCamera($('qrVideo'));camera=mine;
+  try{await mine.open();if(camera!==mine||!$('qrDialog').open)return;await mine.scan(token=>{if(camera!==mine)return;stopCamera();useToken(token)})}
+  catch(e){if(camera!==mine)return;stopCamera();$('qrScan').hidden=false;$('qrCanvas').hidden=!qrOutput;$('qrText').textContent='Fotoaparát není dostupný. Můžeš vložit textový kód.'}
+}
+$('qrScan').onclick=scanQR;
+$('qrPaste').onclick=()=>{stopCamera();$('qrScan').hidden=false;$('qrCanvas').hidden=!qrOutput;$('qrValue').hidden=false;$('qrValue').value='';$('qrUse').hidden=false;$('qrValue').focus()};
 $('qrUse').onclick=()=>useToken(str('qrValue').trim());
 $('qrCopy').onclick=async()=>{try{const value=$('qrValue').value;await navigator.clipboard.writeText(value);$('qrText').textContent='Kód zkopírován.'}catch{$('qrValue').hidden=false}};
-async function useToken(token){try{if(qrStage==='host'){await net.finish(token);$('qrText').textContent='Čekám na přímé spojení…'}else if(qrStage==='guest'){const desc=await net.answer(token);code=net.code;renderLobby();qrSetOutput(desc,'Ukaž odpověď hostiteli, aby ji naskenoval.');qrStage='answer';$('qrScan').hidden=true;$('qrPaste').hidden=true;$('qrUse').hidden=true}}catch(e){$('qrText').textContent=e.message}}
+async function useToken(token){try{if(qrStage==='host'){await net.finish(token);$('qrText').textContent='Čekám na přímé spojení…'}else if(qrStage==='guest'){const desc=await net.answer(token);code=net.code;renderLobby();qrSetOutput(desc,'Ukaž odpověď hostiteli, aby ji naskenoval.');qrStage='answer';$('qrScan').hidden=true;$('qrPaste').hidden=true;$('qrUse').hidden=true}}catch(e){$('qrText').textContent=e.message;$('qrScan').hidden=false;$('qrCanvas').hidden=!qrOutput}}
 $('qrDialog').addEventListener('close',stopCamera);
 const join=new URLSearchParams(location.search).get('join');if(FIVE.test(join||''))$('joinCode').value=join;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=2').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=3').catch(()=>{});
