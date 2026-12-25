@@ -23,3 +23,6 @@ Pětimístné párování ověřuje obousměrný aplikační handshake před za�
 
 ## Verze 4
 PeerJS JSON kanál má limit 16 300 bajtů (největší mapa má přes 18 kB již před hlášením o kole). Přenos velkých stavů a hlášení nyní používá kontrolované fragmenty pod 8,1 kB včetně hlavičky, se sestavením před zpracováním; funguje i pro QR spojení. Host čeká na potvrzení mapy od všech připojených hráčů, teprve poté spustí čas kola a odemkne akce. Nepotvrzenou mapu automaticky znovu posílá, duplicity nesmažou tah; zpožděné potvrzení startu se také obnoví. První pokus o spojení čeká nejvýše 8 sekund místo 12, čekání na signalizaci 7,5 sekundy, mezi pokusy 0,4 s. Všechna zařízení musí používat verzi 4. `node test-transport.mjs` ověřuje kompletní mapy všech velikostí a Unicode proti skutečnému limitu PeerJS.
+
+## Verze 5
+Původní textové značky na mapě nahrazují vlastní vektorové miniatury základny, kasáren, pevnosti, osady, hor a tunelu. Každé obsazené políčko ukazuje figurku vojáka a samostatný kontrastní odznak s přesným počtem jednotek. Stejné obrázky jsou v legendě, zůstávají ostré při zoomu, fungují offline a neovlivňují klikání, pravidla ani síťový protokol verze 4.
