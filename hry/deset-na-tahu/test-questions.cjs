@@ -8,3 +8,8 @@ const replacements=ctx.window.QUIZ_LEGACY_V5;assert.equal(Object.keys(replacemen
 for(const [i,old] of Object.entries(replacements)){assert.equal(cards[i].id,old.id);assert.equal(cards[i].category,old.category);assert.notEqual(cards[i].question,old.question);assert.ok(old.kind==='Dvojice'||old.kind==='Pořadí'||old.question.includes('stejné čeledi'));}
 for(const c of cards){assert.ok(!['Dvojice','Pořadí'].includes(c.kind));assert.ok(!/z dvojice|ze dvojice|stejné čeledi|dříve\?|později\?|pořadí/i.test(c.question));assert.ok(c.items.every(x=>!x.clue.includes('\n· ')));}
 console.log('59 replacement cards; no entity-to-entity comparison or ranking in active deck.');
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/legacy-v6.js','utf8'),ctx);
+assert.equal(Object.keys(ctx.window.QUIZ_LEGACY_V6).length,79);
+for(const [i,old] of Object.entries(ctx.window.QUIZ_LEGACY_V6)){assert.equal(cards[i].id,old.id);assert.equal(cards[i].category,old.category);assert.ok(old.question.includes('čeledi')||old.items.some(x=>x.clue.includes(' · ')));}
+for(const c of cards){assert.ok(!/čeledi|přiřazen|správně přiřazen/i.test(c.question),c.question);if(c.mode==='select')assert.ok(c.items.every(x=>!x.clue.includes(' · ')),c.question);}
+console.log('No active paired matching or taxonomic-family cards; 79 replacements verified.');
