@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import {fresh,play,ai,line,standings,N} from './engine.mjs';import {pack,unpack,localHost} from './lan-v4.mjs';
+let g=fresh();for(let i=0;i<4;i++){assert(play(g,i));assert(play(g,15+i))} assert(play(g,4));assert.equal(g.winner,'X');assert.deepEqual(g.win,[0,1,2,3,4]);assert(!play(g,5));for(const delta of [1,15,16,14]){let b=Array(N).fill('');let start=delta===14?10:0;for(let i=0;i<5;i++)b[start+i*delta]='O';assert.equal(line(b,start+2*delta).length,5)}
+let b=Array(N).fill('');for(let i=0;i<4;i++)b[105+i]='X';for(const d of ['easy','medium','hard'])assert.equal(ai(b,'X',d),109);for(const d of ['medium','hard'])assert.equal(ai(b,'O',d),109);
+assert(!localHost('8.8.8.8'));assert(localHost('192.168.1.1'));
+let p={id:'a',name:'A'},q={id:'b',name:'B'},rows=standings([{id:'1',time:1,x:p,o:q,mode:'lan',winner:'X'},{id:'2',time:2,x:p,o:q,mode:'local',winner:'draw'},{id:'3',time:3,x:p,o:q,mode:'ai',winner:'O'}],{});assert.equal(rows[0].n,2);assert.equal(rows[0].w,1);assert.equal(rows[0].d,1);assert(rows[0].rating>1500);console.log('Rules, three AI tiers, local addresses, Elo passed');
