@@ -14,6 +14,12 @@
 
 /* Miniature board art: every ornament is click-through; the count always has
    a separate high-contrast badge, including on pale or saturated territory. */
-.map-art,.unit-figure,.troop-group{pointer-events:none}.troop-count{fill:#fff;font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.map-art,.unit-figure,.troop-group{pointer-events:none}.troop-count{font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 .legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.legend .legend-art{width:19px;height:19px;min-width:19px;display:inline-block;flex:none;overflow:visible}.legend .legend-art use{pointer-events:none}
 @media(max-width:760px){.legend .legend-art{width:16px;height:16px;min-width:16px}.legend span{gap:3px}}
+
+.map-scroll{touch-action:pan-x pan-y}.troop-badge{pointer-events:none}.map-plan-mark{pointer-events:none;stroke:#18292c;stroke-width:.7}.order-arrow.move-arrow{stroke:#89c7ff}.order-arrow.attack-arrow{stroke:#ff697d}.unit-legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:0 10px 8px;font-size:11px;color:var(--muted)}.unit-legend span{display:inline-flex;align-items:center;gap:4px}.unit-key{font-size:12px;line-height:1.2;min-width:16px;text-align:center;padding:1px 3px;border-radius:8px;border:1px solid}.unit-key.free{background:#f8f6eb;color:#161c1d;border-color:#26363a}.unit-key.move{background:#e8f3ff;color:#084cb7;border-color:#1e64cb}.unit-key.attack{background:#ffebee;color:#ad152a;border-color:#c2293b}
+
+.legend .defense-key{width:12px;height:14px;min-width:12px;display:inline-block;flex:none}
+
+.legend span[hidden]{display:none}

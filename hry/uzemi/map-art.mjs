@@ -44,6 +44,7 @@ const symbols={
  <path d="m23 4 9 10-9 5Z" fill="#db995c"/>
  <path d="M23 19v9l7-4V15Z" fill="#b38e69"/>
  <path d="m20 20 3 1.5V26l-3-1.5Z" fill="#51443c"/>`,
+ ruins:`<ellipse cx="16" cy="27.7" rx="14" ry="3" fill="#14242a" opacity=".3" stroke="none"/><path d="M3 25V10l4 2V7l4 3v15l5 3V18l5-3v-4l4 2v13l-9 5Z" fill="#a99d88"/><path d="M3 25 11 29l5 2-1-6-4-3-3 3-3-3Zm13 5 7-5 5 2-2 3Z" fill="#766f62"/><path d="M4 17 10 20M16 21l8-5M4 12l5 2" stroke="#d4c7a8" fill="none"/>`,
  mountain:`<path d="M1 27 12 5l7 12 5-10 8 20Z" fill="#89979c"/>
  <path d="M1 27 12 5l1 22Z" fill="#65797e"/>
  <path d="M13 27 24 7l8 20Z" fill="#5b717a"/>
@@ -79,21 +80,45 @@ export function sprite(name,x,y,width,height=width,cls='map-art'){
 }
 export function mapLegend(container){
  for(const span of container.querySelectorAll('[data-map-art]')){
-  if(span.querySelector('svg'))continue;
+  if(span.querySelector('.legend-art'))continue;
   const icon=create('svg',{viewBox:'0 0 32 32','aria-hidden':'true',class:'legend-art'});
   icon.append(sprite(span.dataset.mapArt,1,1,30));span.prepend(icon);
  }
 }
-export function troops(svg,{x,y,count,building,neutral,planned=false}){
- const g=create('g',{class:'troop-group','pointer-events':'none','aria-hidden':'true'});
- const text=String(count),size=building?13:(text.length>2?17:20),cy=y+(building?10:1);
- const badgeW=Math.min(21,Math.max(11,text.length*6.1+5)),height=building?12:14;
- const total=size+badgeW-1,left=x-total/2;
- const soldier=sprite('soldier',left,cy-size/2,size,size,'unit-figure');
- soldier.style.setProperty('--uniform',neutral?'#89909a':planned?'#d8bd69':'#8c9c69');
- g.append(soldier);
- const bx=left+size-1;
- g.append(create('rect',{x:bx,y:cy-height/2,width:badgeW,height,rx:height/2,fill:'#132429',stroke:'#eaeada','stroke-width':'.65',opacity:'.96'}));
- const t=create('text',{x:bx+badgeW/2,y:cy+.3,class:'troop-count'});if(text.length>2){t.setAttribute('textLength',badgeW-4);t.setAttribute('lengthAdjust','spacingAndGlyphs')}t.textContent=text;g.append(t);
+// These are display-only batches. Incoming planned units never become new
+// orders from the destination; the order editor still refers to original origins.
+export function troopGroups(cell,draft,me){
+ const own=cell.owner===me;
+ const outgoing=own?draft.reduce((n,o)=>n+(o.from===cell.id?o.n:0),0):0;
+ const incoming=draft.reduce((n,o)=>n+(o.to===cell.id?o.n:0),0);
+ return [{kind:'free',n:Math.max(0,cell.troops-outgoing)},{kind:own?'move':'attack',n:incoming}].filter(g=>g.n>0);
+}
+const tones={free:{ink:'#161c1d',paper:'#f8f6eb',edge:'#26363a'},move:{ink:'#084cb7',paper:'#e8f3ff',edge:'#1e64cb'},attack:{ink:'#ad152a',paper:'#ffebee',edge:'#c2293b'}};
+function badge(group,x,y,w,h,kind){
+ const color=tones[kind.kind],text=String(kind.n);
+ const g=create('g',{class:'troop-badge troop-'+kind.kind,'data-kind':kind.kind,'data-count':text});
+ g.append(create('rect',{x,y:y-h/2,width:w,height:h,rx:h/2,fill:color.paper,stroke:color.edge,'stroke-width':'1.1'}));
+ const t=create('text',{x:x+w/2,y:y+.3,class:'troop-count',fill:color.ink});if(text.length>2){t.setAttribute('textLength',w-3);t.setAttribute('lengthAdjust','spacingAndGlyphs')}t.textContent=text;g.append(t);
+ group.append(g);
+}
+export function troops(svg,{x,y,groups,building,neutral,cellId}){
+ if(!groups.length)return;
+ const g=create('g',{class:'troop-group','data-unit-cell':cellId,'pointer-events':'none','aria-hidden':'true'});
+ const multiple=groups.length>1;
+ if(!multiple){
+  const k=groups[0],text=String(k.n),size=building?13:(text.length>2?17:20),cy=y+(building?10:1);
+  const badgeW=Math.min(21,Math.max(11,text.length*6.1+5)),height=building?12:14,total=size+badgeW-1,left=x-total/2;
+  const soldier=sprite('soldier',left,cy-size/2,size,size,'unit-figure');
+  soldier.style.setProperty('--uniform',k.kind==='move'?'#557db0':k.kind==='attack'?'#b66a62':neutral?'#89909a':'#8c9c69');
+  g.append(soldier);badge(g,left+size-1,cy,badgeW,height,k);
+ }else{
+  // Two independent counts share a row; keep the figure visible above it.
+  const widths=groups.map(k=>Math.min(16,Math.max(10,String(k.n).length*5.2+4))),total=widths.reduce((a,b)=>a+b,0)+2;
+  const size=building?12:17,cy=y+(building?10:10);
+  const soldier=sprite('soldier',building?x+5:x-size/2,building?y-6:y-15,size,size,'unit-figure');
+  soldier.style.setProperty('--uniform',neutral?'#89909a':'#8c9c69');
+  g.append(soldier);let left=x-total/2;
+  groups.forEach((k,i)=>{badge(g,left,cy,widths[i],12,k);left+=widths[i]+2});
+ }
  svg.append(g);
 }
