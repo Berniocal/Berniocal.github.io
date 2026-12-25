@@ -1,4 +1,5 @@
 import {Lan} from './lan.mjs';
+import {frames,FrameReader} from './transport.mjs';
 export const FIVE=/^\d{5}$/;
 export const roomCode=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%100000).padStart(5,'0');
 const nonce=()=>((crypto.getRandomValues(new Uint32Array(1))[0]&0xffffff)||1);
@@ -15,13 +16,13 @@ export class Network {
     const id=role==='host'?PREFIX+code:PREFIX+'guest-'+c[0].toString(16)+'-'+c[1].toString(16);
     this.status?.('Připojuji ke službě párování…');
     this.peer=new this.PeerClass(id,{secure:true,config:{iceServers:[],iceTransportPolicy:'all',iceCandidatePoolSize:0},debug:0});
-    this.brokerTimer=this.clock.setTimeout(()=>this.alive&&!this.brokerReady&&this.status?.('Párovací server neodpovídá. Zkus QR bez internetu.'),10000);
+    this.brokerTimer=this.clock.setTimeout(()=>this.alive&&!this.brokerReady&&this.status?.('Párovací server neodpovídá. Zkus QR bez internetu.'),7500);
     this.peer.on('open',()=>{if(!this.alive)return;this.clock.clearTimeout(this.brokerTimer);this.brokerReady=true;
       if(role==='host')this.status?.('Místnost je dostupná. Na dalším zařízení zadej kód.');
       else if(!this.paired&&!this.onlineLink)this.connectGuest();
     });
     this.peer.on('connection',conn=>{
-      if(role!=='host'||!this.alive||this.sealed||this.links.size>=11||conn.label!==LABEL||![1,3].includes(conn.metadata?.v)){conn.close();return}
+      if(role!=='host'||!this.alive||this.sealed||this.links.size>=11||conn.label!==LABEL||conn.metadata?.v!==4){conn.close();return}
       this.wire(conn);
     });
     this.peer.on('error',e=>{
@@ -41,7 +42,7 @@ export class Network {
     if(!this.alive||this.paired||this.onlineLink||!this.brokerReady)return;
     this.clock.clearTimeout(this.retryTimer);this.retryTimer=undefined;
     this.attempts++;this.status?.(this.attempts>1?'Zkouším přímé spojení znovu…':'Připojuji se…');
-    try{const c=this.peer.connect(PREFIX+this.code,{reliable:true,serialization:'json',label:LABEL,metadata:{v:3}});if(!c)throw Error('direct');this.wire(c)}catch{this.retryGuest('Přímé Wi-Fi spojení se nepodařilo.')}
+    try{const c=this.peer.connect(PREFIX+this.code,{reliable:true,serialization:'json',label:LABEL,metadata:{v:4}});if(!c)throw Error('direct');this.wire(c)}catch{this.retryGuest('Přímé Wi-Fi spojení se nepodařilo.')}
   }
   retryGuest(reason){
     if(!this.alive||this.paired||this.role!=='guest')return;
@@ -49,13 +50,13 @@ export class Network {
     if(this.retryTimer!==undefined)return;
     if(this.attempts>=3){this.status?.(reason+' Ověř stejnou Wi-Fi a aktuální verzi na obou zařízeních nebo zkus QR.');return}
     this.status?.('Připojení se zatím nezdařilo. Zkouším znovu…');
-    this.retryTimer=this.clock.setTimeout(()=>{this.retryTimer=undefined;this.connectGuest()},900);
+    this.retryTimer=this.clock.setTimeout(()=>{this.retryTimer=undefined;this.connectGuest()},400);
   }
   wire(c){
-    const id='p'+(++this.seq),isGuest=this.role==='guest',modern=c.metadata?.v===3;
+    const id='p'+(++this.seq),isGuest=this.role==='guest',modern=c.metadata?.v===4;
     let timer,guestNonce=isGuest?nonce():0,hostNonce=isGuest?0:this.hostNonce,started=false;
     const validNonce=n=>Number.isInteger(n)&&n>0&&n<=0xffffff;
-    const link={send:m=>{if(c.open){c.send(m);return true}return false},stop:()=>{this.clock.clearTimeout(timer);c.close()}};
+    const link={reader:new FrameReader(),send:m=>{if(c.open){c.send(m);return true}return false},stop:()=>{this.clock.clearTimeout(timer);c.close()}};
     this.links.set(id,link);if(isGuest)this.onlineLink=id;
     const ready=()=>{
       if(!this.alive||link.open||!this.links.has(id))return;
@@ -69,24 +70,24 @@ export class Network {
       this.clock.clearTimeout(timer);this.links.delete(id);if(isGuest)this.onlineLink=null;try{c.close()}catch{}
       if(isGuest)this.retryGuest('Přímé Wi-Fi spojení se nepodařilo.');
     };
-    timer=this.clock.setTimeout(()=>{if(!link.open&&this.alive)fail()},12000);
+    timer=this.clock.setTimeout(()=>{if(!link.open&&this.alive)fail()},8000);
     const begin=()=>{
       if(!this.alive||started||!this.links.has(id))return;
       started=true;
       if(!modern){ready();return}
-      if(isGuest){try{link.send({pair:3,g:guestNonce})}catch{fail()}}
+      if(isGuest){try{link.send({pair:4,g:guestNonce})}catch{fail()}}
     };
     c.on('open',begin);
     c.on('data',p=>{
       if(!this.alive||!this.links.has(id)||!p||typeof p!=='object')return;
       if(link.open){this.incoming(id,p);return}
       if(!modern){ready();this.incoming(id,p);return}
-      if(p.pair!==3)return;
+      if(p.pair!==4)return;
       try{
         if(isGuest&&validNonce(p.h)&&p.g===guestNonce&&p.ack===undefined){
-          hostNonce=p.h;if(link.send({pair:3,h:hostNonce,g:guestNonce,ack:true}))ready();
+          hostNonce=p.h;if(link.send({pair:4,h:hostNonce,g:guestNonce,ack:true}))ready();
         }else if(!isGuest){
-          if(!guestNonce&&validNonce(p.g)&&p.h===undefined&&p.ack===undefined){guestNonce=p.g;link.send({pair:3,h:hostNonce,g:guestNonce})}
+          if(!guestNonce&&validNonce(p.g)&&p.h===undefined&&p.ack===undefined){guestNonce=p.g;link.send({pair:4,h:hostNonce,g:guestNonce})}
           else if(p.ack===true&&p.h===hostNonce&&p.g===guestNonce&&validNonce(guestNonce))ready();
         }
       }catch{fail()}
@@ -95,10 +96,11 @@ export class Network {
     // If the event fired before handlers were attached, the channel is already open.
     if(c.open)begin();
   }
-  incoming(id,p){if(!this.alive||!p||typeof p!=='object'||!['hello','lobby','state','draft','ready','round','leave','error'].includes(p.type))return;let size;try{size=JSON.stringify(p).length}catch{return}if(size<=230000)this.receive?.(id,p)}
+  incoming(id,p){if(!this.alive)return;const link=this.links.get(id);if(!link)return;p=link.reader.receive(p);if(!p||typeof p!=='object'||!['hello','lobby','state','draft','ready','round','leave','error','stateAck','syncReady'].includes(p.type))return;let size;try{size=JSON.stringify(p).length}catch{return}if(size<=240000)this.receive?.(id,p)}
   drop(id){const l=this.links.get(id);if(l){this.links.delete(id);if(this.alive&&l.open)this.left?.(id)}}
-  send(id,p){try{return !!this.links.get(id)?.send(p)}catch{return false}}
-  seal(){this.sealed=true;try{this.peer?.disconnect()}catch{}}
+  send(id,p){try{const link=this.links.get(id);if(!link?.open)return false;for(const f of frames(p))if(!link.send(f))return false;return true}catch{return false}}
+  seal(){this.sealed=true;}
+  closeSignaling(){try{this.peer?.disconnect()}catch{}}
   async offer(code){if(this.role&&this.role!=='host')throw new Error('Pouze zakladatel nabízí spojení.');this.setup('host',code);if(this.sealed||this.links.size>=11)throw new Error('Místnost je plná.');return this.qrStart('host')}
   async answer(token){this.role='guest';return this.qrStart('guest',token)}
   async qrStart(role,token){
@@ -109,7 +111,7 @@ export class Network {
       if(status==='closed')this.drop(id);
       if(['slow','failed'].includes(status))this.status?.('QR spojení se nepodařilo, ověř stejnou Wi-Fi.');
     },packet:p=>this.incoming(id,p)});
-    this.links.set(id,{send:p=>lan.send(p),stop:()=>lan.stop()});this.pending={id,lan};
+    this.links.set(id,{reader:new FrameReader(),send:p=>lan.send(p),stop:()=>lan.stop()});this.pending={id,lan};
     try{const desc=role==='host'?await lan.host(this.code,nonce()):await lan.guest(token,nonce());if(role==='guest')this.code=lan.code;return desc}catch(e){lan.stop();this.links.delete(id);this.pending=null;throw e}
   }
   async finish(token){if(!this.pending)throw new Error('Nejdřív vytvoř pozvánku.');return this.pending.lan.finish(token)}

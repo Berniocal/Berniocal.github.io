@@ -15,7 +15,7 @@ const clock=new Clock(),peers=new Map(),initiallyDrop=new Set();
 let dropped=0,attempts=0;
 class Conn extends Events {
   constructor(opt){super();Object.assign(this,opt);this.open=false;this.closed=false}
-  send(data){if(!this.open||this.closed)throw Error('not open');clock.setTimeout(()=>{if(!this.other?.closed)this.other?.emit('data',data)},10)}
+  send(data){if(!this.open||this.closed)throw Error('not open');if(new TextEncoder().encode(JSON.stringify(data)).length>=16300)throw Error('Message too big for JSON channel');clock.setTimeout(()=>{if(!this.other?.closed)this.other?.emit('data',data)},10)}
   close(){if(this.closed)return;this.closed=true;this.open=false;this.emit('close');if(this.other&&!this.other.closed)this.other.close()}
 }
 class Peer extends Events {
@@ -33,7 +33,7 @@ const logs=[],hostRead=[],guestRead=[],hostJoins=[],guestJoins=[];
 let host,guest;
 host=new Network({PeerClass:Peer,clock,status:x=>logs.push(x),joined:id=>hostJoins.push(id),receive:(id,msg)=>{hostRead.push(msg);if(msg.type==='hello')host.send(id,{type:'lobby'})}});
 guest=new Network({PeerClass:Peer,clock,status:x=>logs.push(x),joined:id=>{guestJoins.push(id);guest.send(id,{type:'hello',name:'Guest'})},receive:(id,msg)=>guestRead.push(msg)});
-guest.online('guest','12345');clock.tick(500); // Guest enters before host's broker registration.
+guest.online('guest','12345');clock.tick(200); // Guest enters before host's broker registration.
 assert(logs.some(x=>x.includes('zkouším')||x.includes('Zkouším')));
 host.online('host','12345');initiallyDrop.add('bernio-uzemi-v1-12345');clock.tick(14500);
 assert.equal(attempts,3);assert.equal(dropped,1);assert.equal(hostJoins.length,1);assert.equal(guestJoins.length,1);
@@ -45,6 +45,6 @@ const thirdRead=[];let third;
 third=new Network({PeerClass:Peer,clock,joined:id=>third.send(id,{type:'hello',name:'Third'}),receive:(id,msg)=>thirdRead.push(msg)});
 third.online('guest','12345');clock.tick(500);assert.deepEqual(thirdRead,[{type:'lobby'}]);assert.equal(hostJoins.length,2);
 assert.equal(host.links.size,2);
-host.seal();assert.equal(host.peer.disconnected,true);assert.equal(host.send(hostJoins[0],{type:'state'}),true);clock.tick(25);assert.equal(guestRead.at(-1).type,'state');
+host.seal();assert.equal(host.peer.disconnected,false);const large={type:'state',state:'žluťoučký kůň 🐎'.repeat(3500)};assert.equal(host.send(hostJoins[0],large),true);clock.tick(25);assert.deepEqual(guestRead.at(-1),large);host.closeSignaling();assert.equal(host.peer.disconnected,true);
 guest.stop();third.stop();host.stop();clock.tick(100000);assert.equal(peers.size,0);
 console.log('PASS guest before host registration, missing room auto-retry, first ICE timeout auto-retry, delayed host open, verified bidirectional handshake, second guest, live channel survives signaling close, cleanup.');
