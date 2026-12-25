@@ -17,3 +17,6 @@ Pětimístný kód potřebuje veřejný PeerJS signalizační server (internet p
 
 ## Verze 2
 Čas kola určuje monotónní hodiny hostitele. Host odesílá zbývající dobu, hosté ji měří lokálně pouze pro zobrazení; automatický konec a použití posledních platných tahů řeší výhradně hostitel. Rozdílný čas zařízení neuzamkne tah předčasně. Výchozí základny jsou až po rozmístění terénu voleny ze skupiny se stejným počtem legálních a prázdných sousedních políček, s preferencí vzájemného odstupu.
+
+## Verze 3
+Pětimístné párování ověřuje obousměrný aplikační handshake před zařazením hráče (stejný princip jako v Piškvorkách). Host čeká na registraci místnosti u signalizační služby, hosté provedou až tři pokusy při nedostupné místnosti nebo nedokončeném přímém spojení. Po potvrzení se hosté odpojí od signalizační služby, zatímco hostitel zůstává připraven přidat další hráče. Přenos dat nadále používá přímý kanál WebRTC bez STUN/TURN. Pro kódové spojení doporučujeme verzi 3 na všech telefonech; host verze 3 může přijmout staršího klienta verze 2, obráceně nikoli. Na úvodní obrazovce je výrazné tlačítko Naskenovat QR kód, které ihned požádá o fotoaparát bez nutnosti připojit se kódem; po neúspěšném spojení lze QR použít i v čekárně. Textový kód zůstává jako alternativa při chybě fotoaparátu. Automatické testy párování: `node test-network.mjs`.
