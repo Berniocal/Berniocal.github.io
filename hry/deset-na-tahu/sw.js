@@ -1,8 +1,8 @@
 /* One complete, versioned offline bundle. Never touch other Bernio apps. */
-const VERSION=5, PREFIX='bernio-deset-na-tahu-', CACHE=PREFIX+'v'+VERSION, BASE=new URL('./',self.location.href);
+const VERSION=6, PREFIX='bernio-deset-na-tahu-', CACHE=PREFIX+'v'+VERSION, BASE=new URL('./',self.location.href);
 const versioned=p=>{const u=new URL(p,BASE);u.searchParams.set('v',VERSION);return u.href;};
 const INDEX=versioned('index.html');
-const FILES=['index.html','flags.js','cards.js','flags-extra.js','cards-extra.js','engine.js','game.js','style.css','pwa.js','manifest.webmanifest'].map(versioned).concat(['icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href));
+const FILES=['index.html','flags.js','cards.js','flags-extra.js','cards-extra.js','legacy-v5.js','engine.js','game.js','style.css','pwa.js','manifest.webmanifest'].map(versioned).concat(['icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{const existed=await caches.has(CACHE),cache=await caches.open(CACHE);try{await cache.addAll(FILES.map(url=>new Request(url,{cache:'reload'})));const index=await cache.match(INDEX);if(!index||!(await index.text()).includes('name="bernio-release" content="'+VERSION+'"'))throw Error('Incomplete release');}catch(error){if(!existed)await caches.delete(CACHE);throw error;}await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('message',event=>{if(event.data?.type==='BERNIO_VERSION')event.ports[0]?.postMessage({version:VERSION});});

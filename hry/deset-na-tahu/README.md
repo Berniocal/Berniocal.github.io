@@ -1,6 +1,6 @@
 # Deset na tahu
 
-Samostatný český kvíz, 100 původních okruhů po deseti odpovědích. Herní otázky jsou odvozené z faktických dat, nikoli převzaté z komerčního balíčku. Ovládání a kresba vlastní.
+Samostatný český kvíz, 200 původních okruhů po deseti odpovědích. Herní otázky jsou odvozené z faktických dat, nikoli převzaté z komerčního balíčku. Ovládání a kresba vlastní.
 
 ## Kontrola dat 24. 12. 2026
 
@@ -29,3 +29,6 @@ Vydání 4 používá verzi v URL každého měněného souboru, stažení s `ca
 
 ## Vydání 5: dalších 100 karet
 Původních 100 karet ponecháno beze změny. Nových 100 (1 000 odpovědí) je v samostatném souboru, včetně 60 nových obrázkových vlajek. Zdroje pro data: GeoNames + Countries, aktuální seznam ISO 4217 (září 2026), IANA, Světová banka (populace 2024, naděje dožití 2023), UNESCO (roky zápisu), Nobel Prize API (historické ceny), NASA Planetary Fact Sheet, PubChem, věcné vlastnosti Wikidata, přesný výpočet. U historických a statistických otázek je období uvedeno; nejde o odhady dnešních hodnot. Každá odpověď má příslušný zdroj. Kvízová formulace je původní. Existující partie zachovává aktuální kartu a skóre, nové karty se zamíchají mezi neodehrané podle zvoleného tématu. Ukončené partie se nemění. Offline balík 5 obsahuje oba nové soubory.
+
+## Vydání 6: otázky jednotlivě
+Podle pokynu Jana nahrazeno všech 59 porovnávacích karet (dvojice, vzájemné pořadí, stejná čeleď dvou zvířat) samostatnými otázkami a tvrzeními. Celkem stále 200 karet. Pravidla pro všechny další změny: [QUESTION-RULES.md](QUESTION-RULES.md). Původní znění změněných karet je pouze kompatibilní záloha pro již zodpovězené žetony a jejich historii; při nové hře se nepoužívá. Aktualizace nemění skóre.
