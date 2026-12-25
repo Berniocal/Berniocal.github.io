@@ -62,19 +62,19 @@ function receivePacket(id,p){
     if(p.type==='lobby'&&!state){code=p.code;roster=p.roster;me=p.me;applySettings(p.settings);renderLobby();status('Připojeno. Čekám na začátek hry.')}
     if(p.type==='state'||p.type==='round'){
       if(!p.state||!Array.isArray(p.state.players)||!p.state.players[p.me])return;
-      state=p.state;me=p.me;draft=[];selected=null;locked=state.finished;deadline=p.deadline||0;readySet=new Set(p.ready||[]);mode='game';show('game');renderGame();if(p.report)showReport(p.report,p.played);else if(state.finished)showRank(true);
+      state=p.state;me=p.me;draft=[];selected=null;locked=state.finished;deadline=state.settings.limit&&!state.finished?performance.now()+Math.max(0,Number.isFinite(p.remainingMs)?p.remainingMs:state.settings.limit*1000):0;readySet=new Set(p.ready||[]);mode='game';show('game');renderGame();if(p.report)showReport(p.report,p.played);else if(state.finished)showRank(true);
     }
     if(p.type==='ready'&&state&&p.round===state.round){readySet=new Set(p.ready||[]);locked=readySet.has(me);renderGame()}
     if(p.type==='error'){if(state){locked=false;gameMsg(p.message);renderGame()}else error(p.message)}
   }
 }
 function broadcastReady(){if(role==='host'&&state){const msg={type:'ready',round:state.round,ready:[...readySet]};for(const p of roster)if(p.link)net.send(p.link,msg)}renderGame()}
-function sendState(type,report,played){if(role==='host')roster.forEach((p,i)=>{if(p.link&&!p.offline)net.send(p.link,{type,state,me:i,ready:[...readySet],deadline,report:report?.[i],played})})}
+function sendState(type,report,played){if(role==='host'){const remainingMs=deadline?Math.max(0,deadline-performance.now()):0;const compatibleDeadline=deadline?Date.now()+remainingMs:0;roster.forEach((p,i)=>{if(p.link&&!p.offline)net.send(p.link,{type,state,me:i,ready:[...readySet],deadline:compatibleDeadline,remainingMs,report:report?.[i],played})})}}
 function startRound(first=false,report=null,played=null){
-  orders={};readySet=new Set();settling=false;selected=null;draft=[];locked=state.finished;roundStart=Date.now();deadline=state.settings.limit&&!state.finished?roundStart+state.settings.limit*1000:0;
+  orders={};readySet=new Set();settling=false;selected=null;draft=[];locked=state.finished;roundStart=performance.now();deadline=state.settings.limit&&!state.finished?roundStart+state.settings.limit*1000:0;
   if(!state.finished){for(const p of state.players){if(p.kind==='bot'){orders[p.id]=botOrders(state,p.id,p.level);readySet.add(p.id)}else if(roster[p.id]?.offline){orders[p.id]=[];readySet.add(p.id)}}}
   localPlayers=state.players.filter(p=>p.kind!=='bot'&&!roster[p.id]?.offline).map(p=>p.id);
-  if(role==='local'){localIndex=0;me=localPlayers[0]??0;localReports=report||{};if(localPlayers.length>1&&state.settings.limit)deadline=Date.now()+state.settings.limit*1000}
+  if(role==='local'){localIndex=0;me=localPlayers[0]??0;localReports=report||{};if(localPlayers.length>1&&state.settings.limit)deadline=performance.now()+state.settings.limit*1000}
   show('game');renderGame();sendState(first?'state':'round',report,played);
   if(report?.[me])showReport(report[me],played);
   else if(state.finished)showRank(true);
@@ -90,12 +90,12 @@ function submit(){
   if(role==='local'&&localPlayers.length>1&&localIndex<localPlayers.length-1){localIndex++;me=localPlayers[localIndex];draft=[];selected=null;locked=true;$('nextPlayer').textContent='Na řadě: '+pname(me);closeDialog('reportDialog');openDialog('handoffDialog');renderGame();return}
   maybeResolve()
 }
-$('handoffOK').onclick=()=>{closeDialog('handoffDialog');locked=false;deadline=state.settings.limit?Date.now()+state.settings.limit*1000:0;renderGame();if(localReports[me]&&state.round>1)showReport(localReports[me],state.round-1)};
+$('handoffOK').onclick=()=>{closeDialog('handoffDialog');locked=false;deadline=state.settings.limit?performance.now()+state.settings.limit*1000:0;renderGame();if(localReports[me]&&state.round>1)showReport(localReports[me],state.round-1)};
 setInterval(()=>{
   if(!state||state.finished||screen!=='game')return;
-  $('timer').textContent=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000))+' s':'';
-  if(deadline&&Date.now()>=deadline&&!settling){
-    if(role==='guest'){if(!locked)submit();return}
+  $('timer').textContent=deadline?Math.max(0,Math.ceil((deadline-performance.now())/1000))+' s':'';
+  if(deadline&&performance.now()>=deadline&&!settling){
+    if(role==='guest'){return} // The host alone resolves expiry; the guest clock never auto-submits.
     if(role==='local'&&localPlayers.length>1){if(!locked&&!$('handoffDialog').open)submit();return}
     for(const p of state.players)if(!readySet.has(p.id)){readySet.add(p.id);orders[p.id]=orders[p.id]||[]}
     maybeResolve()
@@ -128,7 +128,7 @@ $('qty').oninput=e=>setQty(+e.target.value);$('less').onclick=()=>selected&&setQ
 function renderGame(){
   if(!state||screen!=='game')return;
   $('roundLabel').textContent=state.finished?'Konec hry':'Kolo '+state.round+' / '+state.settings.rounds;$('who').textContent=pname(me);$('who').style.color=state.players[me]?.color||'';$('readyState').textContent=readySet.size+' / '+state.players.length+' hotovo';
-  $('timer').textContent=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000))+' s':'';
+  $('timer').textContent=deadline?Math.max(0,Math.ceil((deadline-performance.now())/1000))+' s':'';
   $('mapLabel').textContent=MAPS[state.settings.map]+' · '+Object.keys(state.cells).length+' políček';
   $('readyBtn').textContent=state.finished?'Hra skončila':locked?'Čekám na ostatní…':'Hotovo';$('readyBtn').disabled=locked||state.finished;$('clearOrders').disabled=locked||!draft.length;
   const batch=selectedBatch();$('sourceControls').hidden=!batch||locked;
@@ -194,4 +194,4 @@ $('qrCopy').onclick=async()=>{try{const value=$('qrValue').value;await navigator
 async function useToken(token){try{if(qrStage==='host'){await net.finish(token);$('qrText').textContent='Čekám na přímé spojení…'}else if(qrStage==='guest'){const desc=await net.answer(token);code=net.code;renderLobby();qrSetOutput(desc,'Ukaž odpověď hostiteli, aby ji naskenoval.');qrStage='answer';$('qrScan').hidden=true;$('qrPaste').hidden=true;$('qrUse').hidden=true}}catch(e){$('qrText').textContent=e.message}}
 $('qrDialog').addEventListener('close',stopCamera);
 const join=new URLSearchParams(location.search).get('join');if(FIVE.test(join||''))$('joinCode').value=join;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=1').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=2').catch(()=>{});
