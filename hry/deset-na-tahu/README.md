@@ -35,3 +35,6 @@ Podle pokynu Jana nahrazeno všech 59 porovnávacích karet (dvojice, vzájemné
 
 ## Vydání 7: jednotlivé položky, témata a pořadí
 Odstraněno dalších 79 karet s párováním tvrzení nebo obtížnými názvy čeledí. Každý žeton je samostatný objekt; otázka buď žádá konkrétní odpověď, nebo určuje společnou podmínku pro výběr pravdivých položek. Stále 200 karet a 120 unikátních vlajek. Po dokončení kola se otevře celkové skóre seřazené podle připsaných bodů, včetně shodného pořadí. Více témat lze zvolit nativními zaškrtávátky; hlavní zaškrtávátko Všechny má i částečný stav. Starší uložené partie a historie mají kompatibilní původní znění již rozehraných odpovědí.
+
+## Vydání 8: logické hádanky a obrysy států
+Nahrazeny všechny 14 karty se školními výpočty. Šest nových zeměpisných karet (60 siluet) je vytvořeno z dat Natural Earth Admin 0 Countries 1:50m, public domain: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/. Sever je nahoře, měřítko je individuální, hlavní území bez vzdálených zámořských oblastí. Celkem 206 karet a 2 060 odpovědí. Nové zdroje, siluety i kompatibilní znění 14 změněných karet jsou obsaženy v offline balíčku.

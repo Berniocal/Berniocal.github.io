@@ -21,3 +21,7 @@ Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem do
 - Jednoduchá, čistá mobilní hrací plocha bez pouček kolem, stejně velké dlaždice, nahoře jen aktuální hráč, krátké oznámení střídání, tlačítko Ukončit tah. Neměnit schválené ovládání bez pokynu.
 - Po každém ukončeném kole automaticky ukázat celkové skóre se seřazeným pořadím (shodné body = stejné místo), další kolo spustí hráč. Při výběru témat jsou zpočátku všechna skutečně zaškrtnutá; hlavní Všechny přepíná všechna témata, při částečném výběru je v neurčitém stavu (plný čtvereček/čárka). Prázdný výběr nesmí spustit hru.
 - Při úpravě zachovat skóre, rozehranou hru a data uživatele. U již zodpovězené změněné karty ponechat původní znění jen pro bezpečné dohrání a zpět; nový balíček obsahuje výhradně aktuální karty. Při aktualizaci zvýšit všechny verze offline balíčku, testovat mobilní rozložení a skutečné nasazení na Berniu.
+
+## Logika a obrysy států (25. 12. 2026)
+- Logika není školní matematika: žádné výpočty procent, slev, zlomků, násobků, převodů jednotek ani obdobné početní drily. Používat krátké samostatné hádanky, úsudek, orientaci, slovní hříčky, vzory a dedukci.
+- Poznávání států podle skutečného severně orientovaného obrysu patří do Zeměpisu. Zobrazit siluetu bez názvu a možnosti, odpověď hráč říká nahlas. Používat ověřená geografická data (Natural Earth), obrys přizpůsobit rozměrům žetonu bez deformace; vzdálené zámořské části nezmenšují hlavní obrys. Vše dostupné offline.
