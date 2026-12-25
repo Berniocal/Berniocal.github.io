@@ -1,12 +1,20 @@
 export const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 export const COLORS=['#2dd4bf','#fb7185','#60a5fa','#fbbf24','#a78bfa','#a3e635','#f472b6','#fb923c','#22d3ee','#c084fc','#4ade80','#e5e7eb'];
-export const MAPS={open:'Otevřená krajina',mountain:'Horské průsmyky',tunnel:'Tunelová síť'};
+export const MAPS={open:'Otevřená krajina',mountain:'Horské průsmyky',tunnel:'Tunelová síť',desert:'Pouštní oázy',ice:'Ledové království',forest:'Lesní hradby'};
+export const BIOMES={open:'grass',mountain:'grass',tunnel:'grass',desert:'sand',ice:'snow',forest:'forest'};
+export const biomeFor=map=>BIOMES[map]||'grass';
 export const key=(q,r)=>q+','+r;
 export const dist=(q,r)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));
 export const edge=(a,b)=>[a,b].sort().join('|');
 export const ring=n=>{let q=-n,r=n;const result=[];for(const [dq,dr] of DIRS)for(let k=0;k<n;k++){result.push(key(q,r));q+=dq;r+=dr}return result};
 const cp=o=>JSON.parse(JSON.stringify(o));
 const group=(p)=>p.team>0?'T'+p.team:'P'+p.id;
+// Color identifies the faction, not the current order or individual soldier.
+export function factionColors(players,teamMode=true){
+  const assigned=new Map();
+  return players.map((p,i)=>{const k=teamMode&&Number(p.team)>0?'T'+Number(p.team):'P'+i;
+    if(!assigned.has(k))assigned.set(k,COLORS[assigned.size]);return assigned.get(k)});
+}
 export const baseGoal=s=>s.settings.goal==='bases';
 export const defense=c=>c.type==='base'?3:c.type==='fort'?2:1;
 export function allied(s,a,b){return a>=0&&b>=0&&group(s.players[a])===group(s.players[b])}
@@ -30,6 +38,21 @@ export function generateMap(players,settings={}){
   }
   if(map==='tunnel'){
     const rr=ring(size-1);for(let i=0;i<3;i++){const a=rr[i*(size-1)],b=rr[(i+3)*(size-1)];if(place(a,'tunnel')&&place(b,'tunnel'))tunnels.push([a,b])}
+  }
+  // New maps reuse the same terrain rules, with rotationally symmetric obstacles.
+  if(map==='desert'){
+    // Dunes/rock ridges break direct paths between the six oases.
+    const rr=ring(3);for(let i=0;i<6;i++)place(rr[i*3+1],'mountain');
+  }
+  if(map==='ice'){
+    // Ice peaks and three pairs of passages divide the central routes.
+    const rr=ring(3);for(let i=0;i<6;i++)place(rr[i*3+2],'mountain');
+    const outer=ring(size-1);for(let i=0;i<3;i++){const a=outer[i*(size-1)],b=outer[(i+3)*(size-1)];if(free(a)&&free(b)){place(a,'tunnel');place(b,'tunnel');tunnels.push([a,b])}}
+  }
+  if(map==='forest'){
+    // Short fenced woodland lanes force detours, without isolating tiles.
+    const rr=ring(3);for(let i=0;i<6;i++)walls.push(edge(rr[i*3],rr[i*3+1]));
+    if(size>=6){const outer=ring(4);for(let i=0;i<6;i++)walls.push(edge(outer[i*4+2],outer[i*4+3]))}
   }
   // Two mirrored, publicly marked neutral patrols; they stay on neutral land.
   if(size>=4){for(const i of [1,4]){const rr=ring(3),a=rr[i*3+1],b=rr[i*3+2];if(free(a)&&free(b)&&!walls.includes(edge(a,b))){cells[a].troops=1;patrols.push({path:[a,b],at:0,alive:true})}}}
@@ -67,7 +90,8 @@ export function generateMap(players,settings={}){
   }
   const seats=choice?.indices??Array.from({length:count},(_,i)=>Math.round(i*border.length/count)%border.length);
   players.forEach((p,i)=>{const c=cells[border[seats[i]]];c.owner=i;c.base=i;c.type='base';c.troops=settings.start??5});
-  return {version:1,players:players.map((p,i)=>({...p,id:i,color:COLORS[i],team:Number(p.team)||0})),settings:{map,size,goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
+  const colors=factionColors(players);
+  return {version:1,players:players.map((p,i)=>({...p,id:i,color:colors[i],team:Number(p.team)||0})),settings:{map,size,goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
 }
 export function neighbors(s,id){const c=s.cells[id];if(!c||c.type==='mountain')return [];const result=DIRS.map(([q,r])=>key(c.q+q,c.r+r)).filter(n=>s.cells[n]&&s.cells[n].type!=='mountain'&&!s.walls.includes(edge(id,n)));for(const [a,b] of s.tunnels){if(a===id)result.push(b);else if(b===id)result.push(a)}return [...new Set(result)]}
 export function ownArea(s,id,p){if(s.cells[id]?.owner!==p)return new Set();const seen=new Set([id]),q=[id];for(let i=0;i<q.length;i++)for(const n of neighbors(s,q[i]))if(s.cells[n].owner===p&&!seen.has(n)){seen.add(n);q.push(n)}return seen}

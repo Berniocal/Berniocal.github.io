@@ -23,3 +23,8 @@
 .legend .defense-key{width:12px;height:14px;min-width:12px;display:inline-block;flex:none}
 
 .legend span[hidden]{display:none}
+
+/* Team owner marks don't alter tile hits. The figure's shirt/shield adopts the
+   exact faction color; planned order counts remain black/blue/red. */
+.owner-mark{pointer-events:none;fill:#fff;stroke:#263338;stroke-width:1.55;paint-order:stroke;font-size:7px;font-weight:900;text-anchor:middle;dominant-baseline:middle}
+.plan-actions{display:flex;gap:4px;flex-shrink:0}.rank-dot{display:inline-block;width:10px;height:10px;border:1px solid #25353b;border-radius:50%;margin-right:7px}

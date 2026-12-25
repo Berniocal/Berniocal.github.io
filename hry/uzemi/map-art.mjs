@@ -55,20 +55,37 @@ const symbols={
  <path d="M7 25V17c0-10 18-10 18 0v8Z" fill="#29313b"/>
  <path d="M2 18 7 17M4 12l5 3M9 8l3 4M16 7v5M23 8l-3 4M28 12l-5 3M30 18l-5-1" fill="none" stroke="#7b7066"/>
  <path d="m11 30 3-13M21 30l-3-13M12 25h8M13 21h6M10 29h12" stroke="#d7c8a9" stroke-width="1.8" fill="none"/>`,
- soldier:`<ellipse cx="16" cy="28.5" rx="9" ry="2.4" fill="#15242a" opacity=".36" stroke="none"/>
- <path d="M9 20h6v8H8Zm8 0h6l1 8h-7Z" fill="#4a5554"/>
- <path d="M6 27h9v3H6Zm11 0h9v3h-9Z" fill="#26353b"/>
- <path d="M7 13q9-5 18 0l3 8-6 2-1-3v5H11v-5l-1 3-6-2Z" fill="var(--uniform,#83905a)"/>
- <path d="M10 20h12v3H10Z" fill="#39473d"/>
- <path d="M14 20h4v3h-4Z" fill="#d2c49b"/>
- <path d="M10 7h12v5q-6 6-12 0Z" fill="#eed0a6"/>
- <path d="M5 8Q5 0 16 0q11 0 11 8l-3 2H8Z" fill="#566847"/>
- <path d="M5 8h22v2H5Z" fill="#334439"/>
- <path d="M10 4q6-4 12 0" fill="none" stroke="#a9b382" stroke-width="1.7"/>
- <path d="M12 11h1m6 0h1" fill="none" stroke="#29363d" stroke-width="1.1"/>`
+ soldier:`<ellipse cx="16" cy="29" rx="11" ry="2.4" fill="#15242a" opacity=".34" stroke="none"/>
+ <path d="M10 19h6v9H9Zm7 0h6l1 9h-7Z" fill="#66676a"/>
+ <path d="M7 27h9v3H7Zm10 0h9v3h-9Z" fill="#4a3729"/>
+ <path d="M9 12q7-4 14 0l4 7-5 2-1-3v7H11v-7l-4 3-3-5Z" fill="var(--uniform,#a7a48c)"/>
+ <path d="M10 20h12v2.8H10Z" fill="#604330"/><path d="M14 20h4v3h-4Z" fill="#dfb95d"/>
+ <path d="M11 7h10v5q-5 5-10 0Z" fill="#eac49c"/>
+ <path d="M8 8Q8 .7 16 1q8 0 8 7l-2 2H10Z" fill="#a5afb5"/>
+ <path d="M8 8h16v2H8Z" fill="#697981"/><path d="M16 1v7" stroke="#e9eef0" stroke-width="1.3"/>
+ <path d="M12.5 11h1m5 0h1" fill="none" stroke="#29363d" stroke-width="1.1"/>
+ <path d="M4.6 20 1.5 5.2 3.2 1.7 6.1 4.4 8.4 19.1Z" fill="#e2ecef"/><path d="M3.3 5.4 6.6 19" stroke="#8eabb7"/>
+ <path d="M2.5 19.2 10.1 17.4M6.5 19l1.2 5" stroke="#76502d" stroke-width="2.1"/><circle cx="7.5" cy="21" r="1.7" fill="#eed0a6"/>
+ <path d="M20 14q5 2 11 0v9q-1 5-5.5 8Q21 27 20 23Z" fill="var(--uniform,#a7a48c)" stroke="#4d3e2e" stroke-width="1.3"/>
+ <path d="M22 16.4q4 1 7 0v6q-1 4-3.5 6-2.5-2-3.5-6Z" fill="none" stroke="#f4e3b2" stroke-width=".8"/>
+ <path d="M25.5 17v9M22.8 21h5.4" stroke="#f4e3b2" stroke-width="1.3"/>`
 };
 export const artTypes=Object.freeze(Object.keys(symbols).filter(k=>k!=='soldier'));
+// Tileable illustrated terrain, anchored in board coordinates. All vector and offline.
+const terrain={
+ grass:{base:'#91ad68',detail:`<path d="M3 8l-1-3m1 3 2-4m9 12-1-3m1 3 2-4m12-11 0-3m0 3 3-3M20 28l-2-3m2 3 2-4" stroke="#527b43" stroke-width=".8" fill="none"/><path d="M7 23q4-3 9-1m6-11q4-2 8-1" stroke="#c0cb86" opacity=".65" fill="none"/><circle cx="9" cy="2" r=".7" fill="#d0d39a"/><circle cx="25" cy="19" r="1" fill="#7c9657"/>`},
+ sand:{base:'#dfc18a',detail:`<path d="M-5 7Q5 1 16 7T37 7M-9 25Q2 19 14 25T36 25" stroke="#b69560" opacity=".65" stroke-width=".85" fill="none"/><path d="M1 10q8-2 16 2m4 15 9 2" stroke="#f3dda9" fill="none"/><path d="M7 16h1m12 2h1m6-15h1m-23 27h1" stroke="#a98652" stroke-width=".9"/>`},
+ snow:{base:'#d6e5e9',detail:`<path d="M-3 14 6 10l6 3 9-5 11 4M9 33l4-9 8-3 4-8" stroke="#9bbac6" opacity=".65" stroke-width=".85" fill="none"/><path d="M4 23h3m12-20h3m7 22h2" stroke="#f9fcff" stroke-width="2" stroke-linecap="round"/>`},
+ forest:{base:'#7c9a60',detail:`<path d="M4 12 8 3l4 9H9v2H7v-2Zm15 13 4-9 4 9h-3v2h-2v-2Z" fill="#476e46" stroke="#647f4e" stroke-width=".6"/><path d="M14 6l2 3m-12 17 2-4m24-15-2-3" stroke="#b7c58a" stroke-width=".9"/><circle cx="12" cy="20" r="1" fill="#a3b87c"/>`}
+};
+export function addTerrainArt(defs){
+ for(const [name,{base,detail}] of Object.entries(terrain)){
+  const pat=create('pattern',{id:'uz-terrain-'+name,width:32,height:32,patternUnits:'userSpaceOnUse'});
+  pat.append(create('rect',{width:32,height:32,fill:base}));const g=create('g');g.innerHTML=detail;pat.append(g);defs.append(pat);
+ }
+}
 export function addMapArt(defs){
+ addTerrainArt(defs);
  for(const [name,markup] of Object.entries(symbols)){
   const symbol=create('symbol',{id:'uz-art-'+name,viewBox:'0 0 32 32',overflow:'visible'});
   symbol.innerHTML='<g stroke="#29383a" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round">'+markup+'</g>';
@@ -101,7 +118,8 @@ function badge(group,x,y,w,h,kind){
  const t=create('text',{x:x+w/2,y:y+.3,class:'troop-count',fill:color.ink});if(text.length>2){t.setAttribute('textLength',w-3);t.setAttribute('lengthAdjust','spacingAndGlyphs')}t.textContent=text;g.append(t);
  group.append(g);
 }
-export function troops(svg,{x,y,groups,building,neutral,cellId}){
+export const uniformColor=(group,ownerColor,ownColor)=>group.kind==='free'?(ownerColor||'#a7a48c'):(ownColor||'#a7a48c');
+export function troops(svg,{x,y,groups,building,neutral,cellId,ownerColor,ownColor}){
  if(!groups.length)return;
  const g=create('g',{class:'troop-group','data-unit-cell':cellId,'pointer-events':'none','aria-hidden':'true'});
  const multiple=groups.length>1;
@@ -109,16 +127,18 @@ export function troops(svg,{x,y,groups,building,neutral,cellId}){
   const k=groups[0],text=String(k.n),size=building?13:(text.length>2?17:20),cy=y+(building?10:1);
   const badgeW=Math.min(21,Math.max(11,text.length*6.1+5)),height=building?12:14,total=size+badgeW-1,left=x-total/2;
   const soldier=sprite('soldier',left,cy-size/2,size,size,'unit-figure');
-  soldier.style.setProperty('--uniform',k.kind==='move'?'#557db0':k.kind==='attack'?'#b66a62':neutral?'#89909a':'#8c9c69');
+  soldier.style.setProperty('--uniform',uniformColor(k,ownerColor,ownColor));soldier.dataset.kind=k.kind;
   g.append(soldier);badge(g,left+size-1,cy,badgeW,height,k);
  }else{
-  // Two independent counts share a row; keep the figure visible above it.
-  const widths=groups.map(k=>Math.min(16,Math.max(10,String(k.n).length*5.2+4))),total=widths.reduce((a,b)=>a+b,0)+2;
-  const size=building?12:17,cy=y+(building?10:10);
-  const soldier=sprite('soldier',building?x+5:x-size/2,building?y-6:y-15,size,size,'unit-figure');
-  soldier.style.setProperty('--uniform',neutral?'#89909a':'#8c9c69');
-  g.append(soldier);let left=x-total/2;
-  groups.forEach((k,i)=>{badge(g,left,cy,widths[i],12,k);left+=widths[i]+2});
+  // Each faction has its own figure, even when your planned attack and an
+  // enemy garrison share a tile. Badge color still describes the order only.
+  const widths=groups.map(k=>Math.min(16,Math.max(11,String(k.n).length*5.2+4))),total=widths.reduce((a,b)=>a+b,0)+2;
+  const size=building?12:15,cy=y+12;let left=x-total/2;
+  groups.forEach((k,i)=>{
+    const soldier=sprite('soldier',left+widths[i]/2-size/2,cy-7-size,size,size,'unit-figure');
+    soldier.style.setProperty('--uniform',uniformColor(k,ownerColor,ownColor));soldier.dataset.kind=k.kind;
+    g.append(soldier);badge(g,left,cy,widths[i],11,k);left+=widths[i]+2;
+  });
  }
  svg.append(g);
 }

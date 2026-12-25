@@ -1,4 +1,4 @@
-import {COLORS,MAPS,generateMap,neighbors,ownArea,validDest,validateOrders,resolve,ranking,botOrders,dist,baseGoal} from './engine.mjs';
+import {factionColors,biomeFor,MAPS,generateMap,neighbors,ownArea,validDest,validateOrders,resolve,ranking,botOrders,dist,baseGoal} from './engine.mjs';
 import {Network,roomCode,FIVE} from './net.mjs';
 import {drawCode,QRCamera} from './qr.mjs';
 import {addMapArt,artTypes,sprite,mapLegend,troops,troopGroups} from './map-art.mjs';
@@ -7,6 +7,9 @@ const str=(id)=>$(id).value, trimName=v=>String(v||'Hráč').trim().slice(0,24)|
 let mode='home',role='local',net=null,code='',roster=[],state=null,me=0,draft=[],orders={},readySet=new Set(),deadline=0,roundStart=0,locked=false,selected=null,zoom=1,screen='home',remoteId=null,localPlayers=[],localIndex=0,localReports={},camera=null,qrOutput='',qrStage='',qrGeneratedId=0,animationTimer=null,settling=false,theme=getStore('bernio-uzemi-theme')==='light'?'light':'dark';
 let syncPending=new Map(),syncRound=0,syncStarted=0,syncLast=0,guestSync=0,waitingSync=false;
 let suppressTapUntil=0;
+let draftHistory=[];
+function rememberDraft(){draftHistory.push(draft.map(o=>({...o})));if(draftHistory.length>100)draftHistory.shift()}
+function undoDraft(){if(locked||!state||state.finished||!draftHistory.length)return;draft=draftHistory.pop();selected=null;gameMsg('Poslední úprava vrácena.');changeDraft()}
 const types=new Set(artTypes), labels={base:'Základna',barracks:'Kasárna',village:'Osada',fort:'Pevnost',mountain:'Hory',tunnel:'Tunel',plain:'Políčko',ruins:'Zničená základna'};
 const coord=id=>{const c=state?.cells[id];return c?String.fromCharCode(65+c.q+state.settings.size)+(c.r+state.settings.size+1):id};
 const pname=p=>p<0?'Neutrální':state?.players[p]?.name||roster[p]?.name||'Hráč';
@@ -22,7 +25,7 @@ function error(t){$('lobbyError').textContent=t||''}
 function status(t){$('networkStatus').textContent=t||''}
 function gameMsg(t){$('gameMessage').textContent=t||''}
 function currentName(){const n=trimName(str('name'));safeStore('bernio-uzemi-name',n);return n}
-function cleanUp(){syncPending.clear();syncRound=guestSync=0;waitingSync=false;net?.stop();net=null;stopCamera();closeDialog('qrDialog');closeDialog('reportDialog');closeDialog('rankDialog');closeDialog('handoffDialog');clearInterval(animationTimer);state=null;draft=[];orders={};readySet.clear();deadline=0;settling=false;locked=false;selected=null;remoteId=null;roster=[];mode='home';show('home')}
+function cleanUp(){syncPending.clear();syncRound=guestSync=0;waitingSync=false;net?.stop();net=null;stopCamera();closeDialog('qrDialog');closeDialog('reportDialog');closeDialog('rankDialog');closeDialog('handoffDialog');clearInterval(animationTimer);state=null;draft=[];draftHistory=[];orders={};readySet.clear();deadline=0;settling=false;locked=false;selected=null;remoteId=null;roster=[];mode='home';show('home')}
 function readSettings(){return {goal:str('goal'),map:str('map'),size:+str('size'),rounds:Math.max(3,Math.min(50,+str('rounds')||12)),limit:+str('limit'),start:Math.max(2,Math.min(20,+str('start')||5)),teamMode:str('teamMode')}}
 function applySettings(s){$('goal').value=s.goal||'rounds';for(const k of ['goal','map','size','rounds','limit','start','teamMode'])if(s[k]!==undefined)$(k).value=String(s[k])}
 function rosterPublic(){return roster.map(({name,kind,level,team,offline},id)=>({id,name,kind,level,team,offline:!!offline}))}
@@ -32,18 +35,18 @@ function renderLobby(){
   show('lobby');$('lobbyKind').textContent=role==='local'?'MÍSTNÍ HRA':'MÍSTNOST';$('lobbyTitle').textContent=role==='guest'?'Čekání na zakladatele':'Příprava hry';$('hostSettings').hidden=role==='guest';$('codeBox').hidden=role==='local'||!code;
   $('roomCode').textContent=code;$('offerQR').hidden=role!=='host';$('copyCode').hidden=role==='guest';$('guestQR').hidden=role!=='guest'||!!remoteId;$('addHuman').hidden=role!=='local';
   $('addBot').disabled=roster.length>=12;$('addHuman').disabled=roster.length>=12;$('startGame').disabled=roster.length<2;
-  const list=$('playersList');list.replaceChildren();
+  const list=$('playersList');list.replaceChildren();const colors=factionColors(roster,str('teamMode')==='team');
   roster.forEach((p,i)=>{
-    const row=E('div',null,'player'),dot=E('span',null,'dot');dot.style.background=COLORS[i];row.append(dot);
-    const n=E('div',p.name,'player-name');n.append(E('small',p.kind==='bot'?'Počítač':p.offline?'Odpojen':'Hráč'+(i===0?' • zakladatel':'')));row.append(n);
+    const row=E('div',null,'player'),dot=E('span',null,'dot');dot.style.background=colors[i];row.append(dot);
+    const n=E('div',(str('teamMode')==='team'?(i+1)+'. ':'')+p.name,'player-name');n.append(E('small',p.kind==='bot'?'Počítač':p.offline?'Odpojen':'Hráč'+(i===0?' • zakladatel':'')));row.append(n);
     const opts=E('div',null,'row');
     if(role!=='guest'&&p.kind==='bot'){const sel=E('select');sel.setAttribute('aria-label','Obtížnost '+p.name);for(const [v,t] of [['easy','Lehká'],['medium','Střední'],['hard','Těžká']]){const o=E('option',t);o.value=v;sel.append(o)}sel.value=p.level;sel.onchange=()=>{p.level=sel.value;publishLobby()};opts.append(sel)}
-    if(str('teamMode')==='team'){if(role==='guest'){opts.append(E('small',p.team?'Tým '+p.team:'Samostatně'))}else{const sel=E('select');sel.setAttribute('aria-label','Tým '+p.name);for(let t=0;t<=6;t++){const o=E('option',t?'Tým '+t:'Samostatně');o.value=t;sel.append(o)}sel.value=String(p.team||0);sel.onchange=()=>{p.team=+sel.value;publishLobby()};opts.append(sel)}}
+    if(str('teamMode')==='team'){if(role==='guest'){opts.append(E('small',p.team?'Tým '+p.team:'Samostatně'))}else{const sel=E('select');sel.setAttribute('aria-label','Tým '+p.name);for(let t=0;t<=6;t++){const o=E('option',t?'Tým '+t:'Samostatně');o.value=t;sel.append(o)}sel.value=String(p.team||0);sel.onchange=()=>{p.team=+sel.value;renderLobby();publishLobby()};opts.append(sel)}}
     row.append(opts);if(role!=='guest'&&i>0){const del=E('button','×');del.title='Odebrat '+p.name;del.onclick=()=>{const p=roster[i];if(p.link){net.send(p.link,{type:'error',message:'Zakladatel tě odebral.'});net.links.get(p.link)?.stop();net.links.delete(p.link)}roster.splice(i,1);renderLobby();publishLobby()};row.append(del)}else row.append(E('span'));list.append(row);
   })
 }
 function addBot(){if(roster.length>=12)return;roster.push({name:'Počítač '+(roster.filter(p=>p.kind==='bot').length+1),kind:'bot',level:'medium',team:0});renderLobby();publishLobby()}
-function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;$('guestQR').hidden=true;net.send(id,{type:'hello',name:currentName(),protocol:4,rulesVersion:6});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){remoteId=null;if(!state)$('guestQR').hidden=false;status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];syncPending.delete(id);finishSync();broadcastReady();gameMsg(roster[i].name+' se odpojil.');maybeResolve()}}}})}
+function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;$('guestQR').hidden=true;net.send(id,{type:'hello',name:currentName(),protocol:4,rulesVersion:7});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){remoteId=null;if(!state)$('guestQR').hidden=false;status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];syncPending.delete(id);finishSync();broadcastReady();gameMsg(roster[i].name+' se odpojil.');maybeResolve()}}}})}
 function beginLobby(r){cleanUp();role=r;mode='lobby';error('');status('');code=r==='host'?roomCode():'';roster=r==='guest'?[]:[{name:currentName(),kind:'human',team:0}];if(r==='local')roster.push({name:'Počítač 1',kind:'bot',level:'medium',team:0});renderLobby()}
 $('newLocal').onclick=()=>beginLobby('local');
 $('newOnline').onclick=()=>{beginLobby('host');net=makeNet();try{net.online('host',code)}catch(e){status(e.message)}};
@@ -54,7 +57,7 @@ $('backHome').onclick=cleanUp;
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(code);status('Kód zkopírován.')}catch{status('Kód: '+code)}};
 $('addBot').onclick=addBot;$('addHuman').onclick=()=>{if(roster.length<12){const n=prompt('Jméno dalšího hráče','Hráč '+(roster.length+1));if(n!==null){roster.push({name:trimName(n),kind:'human',team:0});renderLobby()}}};
 for(const id of ['goal','map','size','rounds','limit','start','teamMode'])$(id).onchange=()=>{renderLobby();publishLobby()};
-$('startGame').onclick=()=>{if(role==='guest'||roster.length<2)return;const s=readSettings();if(s.goal==='bases'&&roster.some(p=>p.link&&p.rulesVersion!==6)){error('Pro dobývání základen musí všichni otevřít novou verzi 6.');return}const participants=roster.map(p=>({name:p.name,kind:p.kind,level:p.level,team:s.teamMode==='team'?p.team:0}));if(s.teamMode==='team'&&new Set(participants.map((p,i)=>p.team?'T'+p.team:'P'+i)).size<2){error('Musí hrát alespoň dva různé týmy nebo samostatní hráči.');return}try{state=generateMap(participants,s);net?.seal();zoom=initialZoom(s.size);mode='game';me=0;startRound(true)}catch(e){error(e.message)}};
+$('startGame').onclick=()=>{if(role==='guest'||roster.length<2)return;const s=readSettings();if((!['open','mountain','tunnel'].includes(s.map)||s.teamMode==='team')&&roster.some(p=>p.link&&p.rulesVersion!==7)){error('Pro nové mapy a týmové barvy musí všichni otevřít verzi 7.');return}if(s.goal==='bases'&&roster.some(p=>p.link&&!(Number(p.rulesVersion)>=6))){error('Pro dobývání základen musí všichni otevřít verzi 6 nebo novější.');return}const participants=roster.map(p=>({name:p.name,kind:p.kind,level:p.level,team:s.teamMode==='team'?p.team:0}));if(s.teamMode==='team'&&new Set(participants.map((p,i)=>p.team?'T'+p.team:'P'+i)).size<2){error('Musí hrát alespoň dva různé týmy nebo samostatní hráči.');return}try{state=generateMap(participants,s);net?.seal();zoom=initialZoom(s.size);mode='game';me=0;startRound(true)}catch(e){error(e.message)}};
 function receivePacket(id,p){
   if(role==='host'){
     if(p.type==='hello'&&!state&&roster.length<12&&!roster.some(x=>x.link===id)){
@@ -70,7 +73,7 @@ function receivePacket(id,p){
     if(p.type==='state'||p.type==='round'){
       if(!p.state||!Array.isArray(p.state.players)||!p.state.players[p.me]||!Number.isSafeInteger(p.sync)||p.sync<guestSync)return;
       if(p.sync===guestSync){net.send(remoteId,{type:'stateAck',sync:p.sync,round:p.state.round});return}
-      const firstState=!state;state=p.state;me=p.me;if(firstState)zoom=initialZoom(state.settings.size);guestSync=p.sync;syncLast=performance.now();draft=[];selected=null;locked=true;waitingSync=true;deadline=0;readySet=new Set(p.ready||[]);mode='game';show('game');renderGame();if(firstState)requestAnimationFrame(focusOwnBase);gameMsg('Mapa přijata. Čekám na ostatní hráče.');if(p.report)showReport(p.report,p.played);else if(state.finished)showRank(true);net.send(remoteId,{type:'stateAck',sync:guestSync,round:state.round});
+      const firstState=!state;state=p.state;me=p.me;if(firstState)zoom=initialZoom(state.settings.size);guestSync=p.sync;syncLast=performance.now();draft=[];draftHistory=[];selected=null;locked=true;waitingSync=true;deadline=0;readySet=new Set(p.ready||[]);mode='game';show('game');renderGame();if(firstState)requestAnimationFrame(focusOwnBase);gameMsg('Mapa přijata. Čekám na ostatní hráče.');if(p.report)showReport(p.report,p.played);else if(state.finished)showRank(true);net.send(remoteId,{type:'stateAck',sync:guestSync,round:state.round});
     }
     if(p.type==='syncReady'&&state&&p.sync===guestSync&&p.round===state.round&&waitingSync){waitingSync=false;readySet=new Set(p.ready||[]);locked=state.finished||readySet.has(me);deadline=state.settings.limit&&!state.finished?performance.now()+Math.max(0,p.remainingMs||0):0;renderGame();gameMsg(state.finished?'Hra skončila.':state.players[me]?.eliminated?'Tvoje základna padla. Sleduješ zbytek hry.':'Vyber jednotky a naplánuj tah.')}
     if(p.type==='ready'&&state&&p.round===state.round){readySet=new Set(p.ready||[]);locked=waitingSync||state.finished||readySet.has(me);renderGame()}
@@ -95,7 +98,7 @@ function finishSync(){
  net.closeSignaling();renderGame();gameMsg(state.finished?'Hra skončila.':state.players[me]?.eliminated?'Tvoje základna padla. Sleduješ zbytek hry.':'Vyber jednotky a naplánuj tah.');if(!state.finished&&readySet.size===state.players.length){const snapshot=state;setTimeout(()=>{if(state===snapshot)maybeResolve()},600)};
 }
 function startRound(first=false,report=null,played=null){
-  orders={};readySet=new Set();settling=false;selected=null;draft=[];locked=state.finished;roundStart=performance.now();deadline=state.settings.limit&&!state.finished?roundStart+state.settings.limit*1000:0;
+  orders={};readySet=new Set();settling=false;selected=null;draft=[];draftHistory=[];locked=state.finished;roundStart=performance.now();deadline=state.settings.limit&&!state.finished?roundStart+state.settings.limit*1000:0;
   if(!state.finished){for(const p of state.players){if(p.eliminated){orders[p.id]=[];readySet.add(p.id)}else if(p.kind==='bot'){orders[p.id]=botOrders(state,p.id,p.level);readySet.add(p.id)}else if(roster[p.id]?.offline){orders[p.id]=[];readySet.add(p.id)}}}
   localPlayers=state.players.filter(p=>p.kind!=='bot'&&!p.eliminated&&!roster[p.id]?.offline).map(p=>p.id);
   if(role==='local'){localIndex=0;me=localPlayers[0]??0;localReports=report||{};locked=state.finished||state.players[me]?.eliminated||!localPlayers.length;if(!state.finished&&!localPlayers.length){const snapshot=state;setTimeout(()=>{if(state===snapshot)maybeResolve()},650)}if(localPlayers.length>1&&state.settings.limit)deadline=performance.now()+state.settings.limit*1000}
@@ -111,7 +114,7 @@ function submit(){
   locked=true;selected=null;
   if(role==='guest'){if(!net.send(remoteId,{type:'ready',round:state.round,orders:draft})){locked=false;gameMsg('Příkaz se neodeslal. Zkontroluj spojení.')}else readySet.add(me);renderGame();return}
   orders[me]=draft.map(x=>({...x}));readySet.add(me);broadcastReady();
-  if(role==='local'&&localPlayers.length>1&&localIndex<localPlayers.length-1){localIndex++;me=localPlayers[localIndex];draft=[];selected=null;locked=true;$('nextPlayer').textContent='Na řadě: '+pname(me);closeDialog('reportDialog');openDialog('handoffDialog');renderGame();return}
+  if(role==='local'&&localPlayers.length>1&&localIndex<localPlayers.length-1){localIndex++;me=localPlayers[localIndex];draft=[];draftHistory=[];selected=null;locked=true;$('nextPlayer').textContent='Na řadě: '+pname(me);closeDialog('reportDialog');openDialog('handoffDialog');renderGame();return}
   maybeResolve()
 }
 $('handoffOK').onclick=()=>{closeDialog('handoffDialog');locked=false;deadline=state.settings.limit?performance.now()+state.settings.limit*1000:0;renderGame();if(localReports[me]&&state.round>1)showReport(localReports[me],state.round-1)};
@@ -128,7 +131,7 @@ setInterval(()=>{
     maybeResolve()
   }
 },200);
-$('readyBtn').onclick=submit;$('clearOrders').onclick=()=>{if(!locked){draft=[];selected=null;changeDraft()}};
+$('readyBtn').onclick=submit;$('undoOrder').onclick=undoDraft;$('clearOrders').onclick=()=>{if(!locked&&draft.length){rememberDraft();draft=[];selected=null;changeDraft()}};
 $('leaveGame').onclick=()=>{if(confirm('Opravdu opustit rozehranou hru?'))cleanUp()};
 function getBatches(id){
   const c=state.cells[id];if(!c)return [];
@@ -143,7 +146,7 @@ function tapCell(id){
   if(selected.id===id){selected=null;renderGame();return}
   const batch=selectedBatch();
   if(batch&&(validDest(state,me,batch.from,id)||(batch.kind==='plan'&&batch.from===id))){
-    const n=Math.max(1,Math.min(batch.max,selected.n));
+    const n=Math.max(1,Math.min(batch.max,selected.n));rememberDraft();
     if(batch.kind==='plan'){const old=draft[batch.index];old.n-=n;if(!old.n)draft.splice(batch.index,1)}
     if(id!==batch.from){const old=draft.find(o=>o.from===batch.from&&o.to===id);if(old)old.n+=n;else draft.push({from:batch.from,to:id,n})}
     selected=null;gameMsg('Tah naplánován.');changeDraft();return
@@ -157,11 +160,11 @@ function renderGame(){
   $('roundLabel').textContent=state.finished?'Konec hry':baseGoal(state)?'Kolo '+state.round+' · základny':'Kolo '+state.round+' / '+state.settings.rounds;$('baseDefenseLegend').hidden=!baseGoal(state);$('ruinsLegend').hidden=!baseGoal(state);$('who').textContent=pname(me);$('who').style.color=state.players[me]?.color||'';$('readyState').textContent=readySet.size+' / '+state.players.length+' hotovo';
   $('timer').textContent=deadline?Math.max(0,Math.ceil((deadline-performance.now())/1000))+' s':'';
   $('mapLabel').textContent=MAPS[state.settings.map]+' · '+Object.keys(state.cells).length+' políček';
-  $('readyBtn').textContent=state.finished?'Hra skončila':state.players[me]?.eliminated?'Vyřazen – sleduješ hru':locked?'Čekám na ostatní…':'Hotovo';$('readyBtn').disabled=locked||state.finished;$('clearOrders').disabled=locked||!draft.length;
+  $('readyBtn').textContent=state.finished?'Hra skončila':state.players[me]?.eliminated?'Vyřazen – sleduješ hru':locked?'Čekám na ostatní…':'Hotovo';$('readyBtn').disabled=locked||state.finished;$('clearOrders').disabled=locked||!draft.length;$('undoOrder').disabled=locked||!draftHistory.length;
   const batch=selectedBatch();$('sourceControls').hidden=!batch||locked;
   if(batch&&!locked){$('selectionTitle').textContent=labels[state.cells[selected.id].type]+' '+coord(selected.id);$('tileInfo').textContent='Vyber počet vojáků a cíl';const sel=$('batch');sel.replaceChildren();getBatches(selected.id).forEach((a,i)=>{const o=E('option',a.label+' ('+a.max+')');o.value=i;sel.append(o)});sel.value=selected.batch||0;$('batchLabel').hidden=sel.options.length<=1;$('qty').max=batch.max;$('qty').value=selected.n;$('qtyValue').value=selected.n;$('qtyValue').textContent=selected.n}
   else {$('selectionTitle').textContent=locked?'Tah odevzdán':'Vyber své políčko';$('tileInfo').textContent=locked?'Počkej na výsledek kola.':'Klepni na jednotky a naplánuj tah.'}
-  $('planCount').textContent=draft.length;const list=$('planList');list.replaceChildren();if(!draft.length)list.append(E('div','Zatím žádný tah.','tiny'));draft.forEach((o,i)=>{const row=E('div',null,'plan-row');row.append(E('span',coord(o.from)+' → '+coord(o.to)+' · '+o.n+' vojáků'));const x=E('button','×');x.disabled=locked;x.title='Zrušit tah';x.onclick=()=>{if(!locked){draft.splice(i,1);selected=null;changeDraft()}};row.append(x);list.append(row)});
+  $('planCount').textContent=draft.length;const list=$('planList');list.replaceChildren();if(!draft.length)list.append(E('div','Zatím žádný tah.','tiny'));draft.forEach((o,i)=>{const row=E('div',null,'plan-row');row.append(E('span',coord(o.from)+' → '+coord(o.to)+' · '+o.n+' vojáků'));const x=E('button','×');x.disabled=locked;x.title='Zrušit tah';x.onclick=()=>{if(!locked){rememberDraft();draft.splice(i,1);selected=null;changeDraft()}};row.append(x);list.append(row)});
   renderBoard()
 }
 const R=22;const center=c=>[R*Math.sqrt(3)*(c.q+c.r/2),R*1.5*c.r];
@@ -174,13 +177,18 @@ function renderBoard(){
   const batch=selectedBatch(),eligible=id=>batch&&(validDest(state,me,batch.from,id)||(batch.kind==='plan'&&batch.from===id));
   for(const c of cells){
     const groups=troopGroups(c,draft,me),planned=groups.filter(g=>g.kind!=='free').reduce((n,g)=>n+g.n,0);
-    const [x,y]=center(c),points=vertices(c).map(p=>p.join(',')).join(' '),fill=c.type==='mountain'?'var(--mountain)':c.owner>=0?state.players[c.owner].color:'var(--neutral)';
+    const [x,y]=center(c),points=vertices(c).map(p=>p.join(',')).join(' '),fill=c.type==='mountain'?'url(#uz-terrain-'+biomeFor(state.settings.map)+')':c.owner>=0?state.players[c.owner].color:'url(#uz-terrain-'+biomeFor(state.settings.map)+')';
     const poly=S('polygon',{points,fill,class:'hex'+(eligible(c.id)?' valid':'')+(selected?.id===c.id?' selected':''),'data-cell':c.id,tabindex:c.type==='mountain'?-1:0,role:'button','aria-label':labels[c.type]+' '+coord(c.id)+', '+pname(c.owner)+', '+c.troops+' vojáků'+(c.owner===me?', volných '+(groups.find(g=>g.kind==='free')?.n||0):'')+(planned?', '+(c.owner===me?'přesun ':'útok ')+planned:'')});
     poly.addEventListener('click',()=>tapCell(c.id));poly.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapCell(c.id)}});svg.append(poly);
     const neutral=c.owner<0,building=types.has(c.type);
-    if(building){const size=c.type==='mountain'?31:groups.length>1?23:27;artLayer.append(sprite(c.type,x-size/2-(groups.length>1?2:0),y-(c.type==='mountain'||!groups.length?size/2:20),size,size,'map-art art-'+c.type))}
+    // Allies have exactly the same faction color, but a small seat number
+    // distinguishes their individually owned land from one's own.
+    if(!neutral&&state.players[c.owner].team>0){
+      const mark=S('text',{x:x-10,y:y-9,class:'owner-mark','data-owner':c.owner});mark.textContent=c.owner+1;artLayer.append(mark);
+    }
+    if(building){const size=c.type==='mountain'?31:groups.length>1?17:groups.length?22:27;artLayer.append(sprite(c.type,x-size/2,y-(c.type==='mountain'||!groups.length?size/2:20),size,size,'map-art art-'+c.type))}
     if(c.type!=='mountain'){
-      if(groups.length)troops(artLayer,{x,y,groups,building,neutral,cellId:c.id});
+      if(groups.length)troops(artLayer,{x,y,groups,building,neutral,cellId:c.id,ownerColor:state.players[c.owner]?.color,ownColor:state.players[me]?.color});
       if(planned){const p=S('circle',{cx:x+12,cy:y-12,r:2.6,fill:c.owner===me?'#75b9ff':'#ff657b',class:'map-plan-mark'});artLayer.append(p)}
       if(dist(c.q,c.r)<=1){const p=S('circle',{cx:x-10,cy:y-11,r:2.4,class:'map-center-mark'});artLayer.append(p)}
     }
@@ -240,7 +248,7 @@ function showReport(r,played){
   if(!$('reportDialog').open)openDialog('reportDialog');
 }
 $('reportDialog').addEventListener('close',()=>{clearInterval(animationTimer);document.querySelectorAll('.hex.flash').forEach(e=>e.classList.remove('flash'));if(state?.finished)showRank(true)});
-function showRank(final=false){if(!state)return;$('rankTitle').textContent=final?'Konečné pořadí':'Průběžné pořadí';$('newGameRank').hidden=!final;const b=$('rankBody');b.replaceChildren();if(final&&baseGoal(state)){const win=ranking(state).find(r=>state.winnerGroups?.includes(r.key));b.append(E('h3',win?'Vítěz: '+(win.team?'Tým '+win.team:win.members[0].name):'Remíza – všechny základny zničeny','positive'))}let last=null,place=0;ranking(state).forEach((r,i)=>{if(last!==r.points){place=i+1;last=r.points}const row=E('div',null,'rank-row');const name=r.team?'Tým '+r.team+': '+r.members.map(x=>x.name).join(', '):r.members[0].name;row.append(E('span',place+'. '+name),E('strong',r.points+' b.'),E('small',baseGoal(state)?(r.alive?r.alive+' základen':'Vyřazen'):r.tiles+' polí','tiny'));b.append(row)});openDialog('rankDialog')}
+function showRank(final=false){if(!state)return;$('rankTitle').textContent=final?'Konečné pořadí':'Průběžné pořadí';$('newGameRank').hidden=!final;const b=$('rankBody');b.replaceChildren();if(final&&baseGoal(state)){const win=ranking(state).find(r=>state.winnerGroups?.includes(r.key));b.append(E('h3',win?'Vítěz: '+(win.team?'Tým '+win.team:win.members[0].name):'Remíza – všechny základny zničeny','positive'))}let last=null,place=0;ranking(state).forEach((r,i)=>{if(last!==r.points){place=i+1;last=r.points}const row=E('div',null,'rank-row');const name=r.team?'Tým '+r.team+': '+r.members.map(x=>x.name).join(', '):r.members[0].name;const label=E('span',place+'. '+name);const dot=E('i',null,'rank-dot');dot.style.background=r.members[0].color;label.prepend(dot);row.append(label,E('strong',r.points+' b.'),E('small',baseGoal(state)?(r.alive?r.alive+' základen':'Vyřazen'):r.tiles+' polí','tiny'));b.append(row)});openDialog('rankDialog')}
 $('rankingBtn').onclick=()=>showRank(state?.finished);$('newGameRank').onclick=cleanUp;
 // Offline QR: host creates one invitation per guest, ordered local data channel.
 function stopCamera(){camera?.stop();camera=null;$('qrVideo').hidden=true}
@@ -266,4 +274,4 @@ $('qrCopy').onclick=async()=>{try{const value=$('qrValue').value;await navigator
 async function useToken(token){try{if(qrStage==='host'){await net.finish(token);$('qrText').textContent='Čekám na přímé spojení…'}else if(qrStage==='guest'){const desc=await net.answer(token);code=net.code;renderLobby();qrSetOutput(desc,'Ukaž odpověď hostiteli, aby ji naskenoval.');qrStage='answer';$('qrScan').hidden=true;$('qrPaste').hidden=true;$('qrUse').hidden=true}}catch(e){$('qrText').textContent=e.message;$('qrScan').hidden=false;$('qrCanvas').hidden=!qrOutput}}
 $('qrDialog').addEventListener('close',stopCamera);
 const join=new URLSearchParams(location.search).get('join');if(FIVE.test(join||''))$('joinCode').value=join;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=6').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=7').catch(()=>{});

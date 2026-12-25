@@ -9,7 +9,7 @@ function check(packet){
  let received;for(const x of parts.reverse()){const p=reader.receive(x);if(p)received=p}
  assert.deepEqual(received,JSON.parse(JSON.stringify(packet)));tested++;if(parts.length>1)large++;
 }
-for(const size of [4,5,6,8])for(const map of ['open','mountain','tunnel'])for(const count of [2,4,8,12]){
+for(const size of [4,5,6,8])for(const map of ['open','mountain','tunnel','desert','ice','forest'])for(const count of [2,4,8,12]){
  const roster=Array.from({length:count},(_,i)=>({name:'Český hráč '+i+' 🐎',kind:'bot',level:'medium',team:0}));
  let state=generateMap(roster,{size,map,rounds:3,start:5,limit:30});
  for(let r=1;r<=3;r++){
