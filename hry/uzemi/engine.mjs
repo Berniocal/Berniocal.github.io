@@ -98,7 +98,7 @@ export function ownArea(s,id,p){if(s.cells[id]?.owner!==p)return new Set();const
 export function validDest(s,p,from,to){if(s.players[p]?.eliminated||!s.cells[from]||s.cells[from].owner!==p||!s.cells[to]||from===to||s.cells[to].type==='mountain')return false;const t=s.cells[to];if(t.owner===p)return ownArea(s,from,p).has(to);if(t.base!==null&&!baseGoal(s)||allied(s,p,t.owner))return false;return neighbors(s,from).includes(to)}
 export function validateOrders(s,p,orders){if(!Array.isArray(orders)||orders.length>1500||!s.players[p]||s.finished)return false;if(s.players[p].eliminated)return orders.length===0;const used={};for(const o of orders){if(!o||!Number.isSafeInteger(o.n)||o.n<=0||typeof o.from!=='string'||typeof o.to!=='string'||!validDest(s,p,o.from,o.to))return false;used[o.from]=(used[o.from]||0)+o.n;if(used[o.from]>s.cells[o.from].troops)return false}return true}
 const allocate=(entries,total)=>{const sum=entries.reduce((a,e)=>a+e.n,0);if(!sum)return entries.map(e=>({...e,n:0}));const out=entries.map((e,i)=>({...e,n:Math.floor(e.n*total/sum),frac:e.n*total%sum,i}));let rest=total-out.reduce((a,e)=>a+e.n,0);for(const v of [...out].sort((a,b)=>b.frac-a.frac||a.i-b.i)){if(rest<=0)break;if(v.n<entries[v.i].n){v.n++;rest--}}return out.map(({frac,i,...e})=>e)};
-const playerRep=()=>({won:[],lost:[],attacks:[],casualties:{},stranded:0});
+const playerRep=()=>({won:[],lost:[],attacks:[],battles:[],casualties:{},stranded:0});
 function addLoss(reports,p,other,side,n){if(p<0||!n)return;const r=reports[p];const row=r.casualties[other]??=( {killed:0,lost:0} );row[side]+=n}
 export function resolve(s,byPlayer={}){
   if(s.finished)throw new Error('Hra skončila.');
@@ -142,6 +142,17 @@ export function resolve(s,byPlayer={}){
       if(side!==winner)retreat.push(...side.survivors.filter(o=>o.n>0));
     }
     if(owner>=0)reports[owner].attacks.push({id,defending:true,against:[...new Set(attacks.map(a=>a.p))],won:captor===-1,own:def,remaining:captor===-1?c.troops:0,captor});
+    // A replay contains only events in which this recipient attacked or defended.
+    // The figures are the combat's real numbers, not final post-recruitment totals.
+    const attackGroups=sides.filter(side=>!side.def).map(side=>{
+      const origins=new Map();side.entries.forEach((o,i)=>{
+        const k=o.p+'|'+o.from,entry=origins.get(k)||{p:o.p,from:o.from,n:0,left:0};
+        entry.n+=o.n;entry.left+=side.survivors[i].n;origins.set(k,entry);
+      });
+      return {key:side.key,n:side.n,left:side.n-side.loss,origins:[...origins.values()]};
+    });
+    const event={id,owner,type:s.cells[id].type,def,defLeft:sides[0].survivors[0].n,defense:base,groups:attackGroups,captor,ownerAfter:c.owner,troopsAfter:c.troops,typeAfter:c.type};
+    const involved=new Set([owner,...attacks.map(a=>a.p)]);for(const p of involved)if(p>=0)reports[p].battles.push(event);
   }
   // Survivors return to origin if held. If captured, retreat to a surviving adjacent
   // owned cell, otherwise lost (never teleport to base).
@@ -150,7 +161,7 @@ export function resolve(s,byPlayer={}){
   // Resolve every battle before elimination: opposing bases may fall in the
   // same simultaneous round. Remaining territory of defeated players is neutral.
   if(baseGoal(next)){
-    for(const c of Object.values(next.cells))if(c.owner>=0&&next.players[c.owner].eliminated){c.owner=-1;c.troops=0}
+    for(const c of Object.values(next.cells))if(c.owner>=0&&next.players[c.owner].eliminated){(reports[c.owner].neutralized??=[]).push(c.id);c.owner=-1;c.troops=0}
     const living=[...new Set(next.players.filter(p=>!p.eliminated).map(group))];
     if(living.length<=1){next.finished=true;next.winnerGroups=living;}
   }
