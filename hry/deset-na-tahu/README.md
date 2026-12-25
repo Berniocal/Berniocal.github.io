@@ -50,3 +50,6 @@ Přidáno 44 karet (440 položek), předchozích 206 beze změny. Nové tematick
 
 ## Vydání 12: každá položka je otázka ano/ne
 Všech 104 karet s jednotnou podmínkou (1 040 položek) je explicitně přeformulováno na otázku ano/ne. Odkrytí ukáže pravdivost a případný údaj; hráč následně sám označí správnost své vyslovené odpovědi. Kladné i záporné tvrzení může přinést bod. Ostatních 146 karet, všechny údaje a zdroje, stabilní identifikátory a uložená historie i skóre se nemění.
+
+### Verze 13 – filmové role
+Dva nejednoznačné filmové okruhy (20 položek) v aktivním balíčku byly nahrazeny konkrétními rolemi s úplnými názvy filmů a ověřeným hercem či herečkou. Staré znění zůstane pouze v již zodpovězených rozehraných kolech a jejich undo snímcích. Ostatních 248 okruhů, počty zobrazení, ID, skóre a herní ovládání zůstávají stejné.

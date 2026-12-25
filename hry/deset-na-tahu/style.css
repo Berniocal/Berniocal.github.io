@@ -33,3 +33,11 @@ main{max-width:980px}.turn-bar{display:flex;align-items:center;gap:12px;padding:
 
 /* Long Czech regional names must fit the central card on narrow screens. */
 .center h2{max-width:100%;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+
+/* Filmová role a plný název filmu jsou dvě čitelné úrovně v jediném žetonu. */
+.cast-chip .clue{display:flex;flex-direction:column;gap:3px;max-width:100%;min-width:0}
+.cast-chip .cast-role,.cast-chip .cast-film{display:block;max-width:100%;overflow-wrap:anywhere;white-space:normal;hyphens:auto}
+.cast-chip .cast-film{font-size:.84em;font-weight:600;opacity:.82}
+.cast-chip[data-result] .clue{gap:1px}
+.cast-chip[data-result] .cast-film{font-size:.86em}
+#clue{white-space:pre-line}
