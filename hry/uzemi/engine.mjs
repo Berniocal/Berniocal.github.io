@@ -1,3 +1,4 @@
+import {raceId} from './races.mjs';
 export const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 export const COLORS=['#2dd4bf','#fb7185','#60a5fa','#fbbf24','#a78bfa','#a3e635','#f472b6','#fb923c','#22d3ee','#c084fc','#4ade80','#e5e7eb'];
 export const MAPS={open:'Otevřená krajina',mountain:'Horské průsmyky',tunnel:'Tunelová síť',desert:'Pouštní oázy',ice:'Ledové království',forest:'Lesní hradby'};
@@ -91,7 +92,7 @@ export function generateMap(players,settings={}){
   const seats=choice?.indices??Array.from({length:count},(_,i)=>Math.round(i*border.length/count)%border.length);
   players.forEach((p,i)=>{const c=cells[border[seats[i]]];c.owner=i;c.base=i;c.type='base';c.troops=settings.start??5});
   const colors=factionColors(players);
-  return {version:1,players:players.map((p,i)=>({...p,id:i,color:colors[i],team:Number(p.team)||0})),settings:{map,size,goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
+  return {version:1,players:players.map((p,i)=>({...p,id:i,color:colors[i],team:Number(p.team)||0,race:raceId(p.race)})),settings:{map,size,goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
 }
 export function neighbors(s,id){const c=s.cells[id];if(!c||c.type==='mountain')return [];const result=DIRS.map(([q,r])=>key(c.q+q,c.r+r)).filter(n=>s.cells[n]&&s.cells[n].type!=='mountain'&&!s.walls.includes(edge(id,n)));for(const [a,b] of s.tunnels){if(a===id)result.push(b);else if(b===id)result.push(a)}return [...new Set(result)]}
 export function ownArea(s,id,p){if(s.cells[id]?.owner!==p)return new Set();const seen=new Set([id]),q=[id];for(let i=0;i<q.length;i++)for(const n of neighbors(s,q[i]))if(s.cells[n].owner===p&&!seen.has(n)){seen.add(n);q.push(n)}return seen}
