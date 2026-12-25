@@ -41,3 +41,6 @@ Nahrazeny všechny 14 karty se školními výpočty. Šest nových zeměpisných
 
 ## Vydání 9: známé siluety
 40 pečlivě vybraných států (20 evropských a 20 dalších, včetně USA a Kanady). Dvě původní karty obrysů nahrazeny přímočarými otázkami o německých sousedech a vnitrozemských státech. Celkem stále 206 karet, 2060 odpovědí. Původní obrázky nezobrazuje nový balíček; jsou jen v kompatibilní záloze pro rozehrané zodpovězené karty.
+
+## Vydání 10: okamžité otevření hry
+Startovací stránka již nečeká na síťový dotaz, registraci service workeru ani dokončení aktualizace: přejde rovnou ke hře, odkaz je vždy viditelný i bez JavaScriptu. Nová verze se aktualizuje nezávisle na otevřeném rozhraní. Síťový dotaz na verzi má časový limit; při nedostupné síti se použije ověřený kompletní balík z cache. Rozehrané hry nejsou mazány.
