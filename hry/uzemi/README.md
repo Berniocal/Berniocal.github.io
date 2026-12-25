@@ -1,0 +1,16 @@
+# Území
+Česká deterministická strategická PWA, 2–12 účastníků. Pravidla 0.3 jsou v samostatném prostoru Území; zde jsou implementační rozhodnutí první verze.
+
+## Hra
+- Tři vyvážené typy map, čtyři velikosti (pro 9–12 hráčů minimálně velká), 3–50 kol, volitelný limit 30–300 s, výchozí start 5 jednotek.
+- Všechny tahy vyhodnocuje hostitel. Přesuny v souvislém vlastním území, útok na jedno sousední políčko, jediné použití každé jednotky. Plánované jednotky lze přesměrovat z cíle s validací původního zdroje.
+- Vlastnictví se nemění bez dobytí; základny nelze napadnout. Neutrální posádky a předvídatelné hlídky; hory, hradby a obousměrné tunely. Po kole (mimo poslední) základny +3, kasárna/osady +1.
+- Pro souboj dvou stran platí voják za vojáka, základní obrana neubližuje. Více stran: každá ztrácí nejvýše počet svých skutečných jednotek proti součtu skutečných protivníků. Přežívá pouze strana s početní převahou; útočník dobyde políčko, jen pokud převaha překoná i terénní obranu. Poměrné přiřazení ztrát je deterministické. V týmech se útočné síly sčítají, ale spojenecká území jsou samostatná: nelze se přes ně přesunout, ani je napadnout. Políčko získá největší přispěvatel (při rovnosti pořadí účastníků); přeživší spojenecké jednotky se vracejí. Přeživší útočníci ustoupí do původního políčka, pokud je stále jejich; jinak do prvního sousedního vlastního podle stabilního řazení, jinak jsou ztraceni.
+- Kolo končí po potvrzení všech nebo po limitu; vyhodnotí se poslední platné plány. Osobní souhrn, veřejná mapa, žebříček týmů/samostatných hráčů.
+- Místní režim s počítači (3 úrovně) a předáváním jednoho zařízení. Časový limit při předávání je na tah každého místního hráče.
+
+## Spojení
+Pětimístný kód potřebuje veřejný PeerJS signalizační server (internet při párování), přímé WebRTC data channel bez STUN/TURN ke každému hráči. Internet může po zahájení hry odpadnout, je-li přímé spojení navázáno. Bez internetu se páruje každé zařízení dvěma QR kódy nabídka/odpověď nebo jejich textovou podobou. Hostitel musí zůstat připojený. Hostitelův prohlížeč je autoritativní, toto není systém proti podvádění správcem klienta. Při výpadku hosta hra nepokračuje; při odpojení hostova soupeře se jeho poslední platný plán použije a další kola zůstává stát. Přímé Wi-Fi závisí na místní síti a browseru. QR a peerJS knihovny sdílí existující lokální vendor soubory Piškvorek; PWA má vlastní scope, cache, jméno a vzhled, nesahá na jiné hry. 
+
+## Testy
+`node test.mjs`: pravidla, mapy, souboje, návraty, týmy, platnost botů, úplné hry. Prohlížečové testy jsou prováděny na desktopu i úzkých mobilních rozměrech. Reálné párování vyžaduje dvě fyzická zařízení na stejné síti.
