@@ -14,7 +14,7 @@ export function generateMap(players,settings={}){
   const size=Math.max(count>8?6:4,Math.min(8,Number(settings.size)||5));
   const map=MAPS[settings.map]?settings.map:'open';
   const cells={};for(let q=-size;q<=size;q++)for(let r=-size;r<=size;r++)if(dist(q,r)<=size){const id=key(q,r);cells[id]={id,q,r,owner:-1,troops:0,type:'plain',base:null}}
-  const border=ring(size);players.forEach((p,i)=>{const c=cells[border[Math.round(i*border.length/count)%border.length]];c.owner=i;c.base=i;c.type='base';c.troops=settings.start??5});
+  const border=ring(size);
   const free=id=>cells[id]&&cells[id].type==='plain';
   const walls=[],tunnels=[],patrols=[];
   const place=(id,type,troops=0)=>{if(!free(id))return false;Object.assign(cells[id],{type,troops});return true};
@@ -31,6 +31,40 @@ export function generateMap(players,settings={}){
   }
   // Two mirrored, publicly marked neutral patrols; they stay on neutral land.
   if(size>=4){for(const i of [1,4]){const rr=ring(3),a=rr[i*3+1],b=rr[i*3+2];if(free(a)&&free(b)&&!walls.includes(edge(a,b))){cells[a].troops=1;patrols.push({path:[a,b],at:0,alive:true})}}}
+  // Pick seats after terrain. Group candidate starting cells by total and empty
+  // legal opening options; choose an evenly spaced group and maximize separation.
+  const groups=new Map(),tmp={cells,walls,tunnels};
+  border.forEach((id,i)=>{const ns=neighbors(tmp,id),empty=ns.filter(n=>cells[n].troops===0).length;
+    const k=ns.length+':'+empty;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)});
+  let choice=null;
+  const length=border.length,ideal=length/count;
+  for(let minGap=Math.floor(ideal);minGap>=2&&!choice;minGap--){
+    for(const [sig,pool] of groups){if(pool.length<count)continue;
+      for(let offset=0;offset<pool.length;offset++){
+        const origin=pool[offset],seq=Array.from({length:pool.length},(_,i)=>(pool[(offset+i)%pool.length]-origin+length)%length);
+        // Dynamic programming finds a feasible cyclic spacing while minimizing
+        // squared deviations from equal arcs, without privileging any seat.
+        let prev=new Map([[0,{cost:0,path:[0]}]]);
+        for(let k=1;k<count;k++){
+          const next=new Map();
+          for(let j=1;j<seq.length;j++){
+            if(length-seq[j]<minGap*(count-k))continue;
+            for(const [i,v] of prev){const gap=seq[j]-seq[i];if(gap<minGap)continue;const cost=v.cost+(gap-ideal)**2;
+              if(!next.has(j)||next.get(j).cost>cost)next.set(j,{cost,path:[...v.path,j]})}
+          }
+          prev=next;if(!prev.size)break;
+        }
+        for(const [j,v] of prev){if(v.path.length!==count||length-seq[j]<minGap)continue;
+          const cost=v.cost+(length-seq[j]-ideal)**2,[degree,empty]=sig.split(':').map(Number),score=[empty,degree,-cost];
+          if(!choice||score.some((x,i)=>score.slice(0,i).every((a,k)=>a===choice.score[k])&&x>choice.score[i])){
+            choice={indices:v.path.map(i=>(origin+seq[i])%length).sort((a,b)=>a-b),score}
+          }
+        }
+      }
+    }
+  }
+  const seats=choice?.indices??Array.from({length:count},(_,i)=>Math.round(i*border.length/count)%border.length);
+  players.forEach((p,i)=>{const c=cells[border[seats[i]]];c.owner=i;c.base=i;c.type='base';c.troops=settings.start??5});
   return {version:1,players:players.map((p,i)=>({...p,id:i,color:COLORS[i],team:Number(p.team)||0})),settings:{map,size,rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
 }
 export function neighbors(s,id){const c=s.cells[id];if(!c||c.type==='mountain')return [];const result=DIRS.map(([q,r])=>key(c.q+q,c.r+r)).filter(n=>s.cells[n]&&s.cells[n].type!=='mountain'&&!s.walls.includes(edge(id,n)));for(const [a,b] of s.tunnels){if(a===id)result.push(b);else if(b===id)result.push(a)}return [...new Set(result)]}

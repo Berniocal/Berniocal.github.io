@@ -14,3 +14,6 @@ Pětimístný kód potřebuje veřejný PeerJS signalizační server (internet p
 
 ## Testy
 `node test.mjs`: pravidla, mapy, souboje, návraty, týmy, platnost botů, úplné hry. Prohlížečové testy jsou prováděny na desktopu i úzkých mobilních rozměrech. Reálné párování vyžaduje dvě fyzická zařízení na stejné síti.
+
+## Verze 2
+Čas kola určuje monotónní hodiny hostitele. Host odesílá zbývající dobu, hosté ji měří lokálně pouze pro zobrazení; automatický konec a použití posledních platných tahů řeší výhradně hostitel. Rozdílný čas zařízení neuzamkne tah předčasně. Výchozí základny jsou až po rozmístění terénu voleny ze skupiny se stejným počtem legálních a prázdných sousedních políček, s preferencí vzájemného odstupu.
