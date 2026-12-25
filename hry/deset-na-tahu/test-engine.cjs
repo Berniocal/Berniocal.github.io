@@ -41,3 +41,9 @@ assert.deepEqual(saved.order.slice(0,3),[1,2,3]);assert.equal(saved.order[saved.
 assert.ok(saved.order.includes(249));assert.equal(saved.players[0].bank,6);assert.equal(saved.players[1].pending,2);assert.deepEqual(savedHistory[0].order,saved.order);
 assert.equal(E.refreshSeenDeck(saved,savedHistory,releaseCards,releaseSeen,2,false,rng),false);
 console.log('Exposure memory: 2 × 250 unique short-game draws, category switches, stable IDs, added cards and undo prefix OK.');
+const moved=E.newGame(['A','B'],20,[1,3,5],['A']);moved.index=1;
+const beforeMove=JSON.parse(JSON.stringify(moved)),moveHistory=[beforeMove];
+const movedCards=Array.from({length:8},(_,i)=>({id:'m'+i,category:[0,1,7].includes(i)?'A':'B'}));
+E.reconcileCategories(moved,moveHistory,movedCards,E.normalizeSeen(null),1,()=>.5);
+assert.deepEqual(moved.order.slice(0,2),[1,3]);assert.deepEqual(moved.order.slice(2).sort(),[0,7]);assert.deepEqual(moveHistory[0].order,moved.order);
+console.log('Topic migration preserves played prefix and undo; unseen tail contains only current eligible cards.');
