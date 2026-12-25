@@ -30,3 +30,6 @@ main{max-width:980px}.turn-bar{display:flex;align-items:center;gap:12px;padding:
 
 /* Map silhouettes are transparent, not rectangular flags. */
 .shape-chip .flag-picture{filter:none;border-radius:0}.answer-shape{box-shadow:none;max-height:180px;max-width:min(100%,260px);width:260px;height:180px}
+
+/* Long Czech regional names must fit the central card on narrow screens. */
+.center h2{max-width:100%;min-width:0;overflow-wrap:anywhere;hyphens:auto}

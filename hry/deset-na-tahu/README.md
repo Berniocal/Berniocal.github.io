@@ -44,3 +44,6 @@ Nahrazeny všechny 14 karty se školními výpočty. Šest nových zeměpisných
 
 ## Vydání 10: okamžité otevření hry
 Startovací stránka již nečeká na síťový dotaz, registraci service workeru ani dokončení aktualizace: přejde rovnou ke hře, odkaz je vždy viditelný i bez JavaScriptu. Nová verze se aktualizuje nezávisle na otevřeném rozhraní. Síťový dotaz na verzi má časový limit; při nedostupné síti se použije ověřený kompletní balík z cache. Rozehrané hry nejsou mazány.
+
+## Vydání 11: 250 okruhů a neopakování
+Přidáno 44 karet (440 položek), předchozích 206 beze změny. Nové tematické okruhy: Česko 10, Jídlo 8, Osobnosti 8, Kultura 8, Vesmír 4, Svět kolem nás 4 a Historie 2. Zdroje u jednotlivých odpovědí: GeoNames, Wikidata (věcné vlastnosti), české a zahraniční oficiální instituce, NASA/IAU, VisitCzechia a USDA. Prohlížeč si pamatuje skutečně zobrazené okruhy podle stabilního ID a vybírá s nejnižším počtem zobrazení. Stejné téma se tedy nevrací před vyčerpáním dostupných nehraných karet; změna tématu ani nová hra nevymaže historii. Uložení z dřívější verze zachová dostupnou rozehranou partii, dávno ukončené partie před zavedením paměti ale není možné zpětně zjistit.

@@ -9,6 +9,16 @@ E.shuffle=(xs,rand=Math.random)=>{const a=[...xs];for(let i=a.length-1;i>0;i--){
 // Shared category predicate accepts older saved single-topic games and new multi-topic games.
 E.inCategory=(category,value)=>category==='all'||(Array.isArray(category)?category.includes(value):category===value);
 E.rank=players=>{const sorted=players.map((p,i)=>({...p,i})).sort((a,b)=>b.bank-a.bank||a.i-b.i);return sorted.map((p,i)=>({...p,rank:i&&sorted[i-1].bank===p.bank?sorted.findIndex(q=>q.bank===p.bank)+1:i+1}));};
+// Browser-wide exposure counts: every eligible card in the least-used group is
+// seen before any more-used card can be drawn. Counts survive category changes,
+// so exhausting one small topic cannot reset the rest of the full deck.
+E.normalizeSeen=value=>{const counts=Object.create(null);if(value?.counts&&typeof value.counts==='object')for(const [id,n] of Object.entries(value.counts))if(Number.isSafeInteger(n)&&n>0)counts[id]=n;return {counts,last:typeof value?.last==='string'?value.last:null};};
+E.recordSeen=(seen,id)=>{if(typeof id!=='string'||!id)return;seen.counts[id]=(seen.counts[id]||0)+1;seen.last=id;};
+E.prioritize=(indices,cards,seen,rand=Math.random)=>{const tiers=new Map();for(const i of indices){const n=seen.counts[cards[i].id]||0;if(!tiers.has(n))tiers.set(n,[]);tiers.get(n).push(i);}const order=[];for(const n of [...tiers.keys()].sort((a,b)=>a-b)){const group=E.shuffle(tiers.get(n),rand);if(!order.length&&cards[group[0]]?.id===seen.last&&group.length>1){const j=1+Math.floor(rand()*(group.length-1));[group[0],group[j]]=[group[j],group[0]];}order.push(...group);}return order;};
+E.seenOrder=(cards,category,seen,rand=Math.random)=>E.prioritize(cards.map((c,i)=>[c,i]).filter(([c])=>E.inCategory(category,c.category)).map(([,i])=>i),cards,seen,rand);
+// Restore older sessions or append newly released cards, without touching any
+// previously displayed round (even a round visited before pressing Undo).
+E.refreshSeenDeck=(state,history,cards,seen,shownThrough,force=false,rand=Math.random)=>{if(state.phase==='won')return false;const order=state.order,existing=new Set(order),extra=cards.map((c,i)=>[c,i]).filter(([c,i])=>i>=100&&!existing.has(i)&&E.inCategory(state.category,c.category)).map(([,i])=>i);if(!force&&!extra.length)return false;const keep=Math.max(state.index,shownThrough)+1,tail=E.prioritize([...order.slice(keep),...extra],cards,seen,rand),updated=[...order.slice(0,keep),...tail];state.order=updated;for(const h of history)if(h.order.length===order.length&&h.order.every((x,i)=>x===order[i]))h.order=[...updated];return true;};
 // Append new release cards into the unplayed part of an in-progress deck.
 E.expandDeck=(state,history,cards,rand=Math.random)=>{if(state.phase==='won')return false;const order=state.order,existing=new Set(order),extra=cards.map((c,i)=>[c,i]).filter(([c,i])=>i>=100&&!existing.has(i)&&E.inCategory(state.category,c.category)).map(([,i])=>i);if(!extra.length)return false;const expanded=[...order.slice(0,state.index+1),...E.shuffle([...order.slice(state.index+1),...extra],rand)];state.order=expanded;for(const h of history)if(h.order.length===order.length&&h.order.every((x,i)=>x===order[i]))h.order=[...expanded];return true;};
 if(typeof module==='object')module.exports=E;else root.QuizEngine=E;

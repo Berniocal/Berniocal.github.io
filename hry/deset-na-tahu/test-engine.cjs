@@ -11,3 +11,33 @@ const ranked=E.rank([{name:'A',bank:3,pending:8},{name:'B',bank:11,pending:0},{n
 assert.equal(E.inCategory('all','Sport'),true);assert.equal(E.inCategory('Sport','Příroda'),false);assert.equal(E.inCategory(['Sport','Příroda'],'Příroda'),true);assert.equal(E.inCategory([],'Sport'),false);
 const multi=E.newGame(['A','B'],20,[1,3],['A']);assert.ok(E.expandDeck(multi,[],cards,()=>.5));assert.ok(multi.order.every(i=>i%2===1));
 const m2=E.newGame(['A','B'],20,[1,3],['A','B']);assert.ok(E.expandDeck(m2,[],cards,()=>.5));assert.ok(m2.order.includes(102));console.log('Release 7: category multi-select filter, legacy category filter, ties and ranked bank scores OK.');
+
+// A complete cycle of short independent games must draw each stable ID once.
+// Only the displayed round is counted, not the pre-shuffled future deck.
+const repeatCards=Array.from({length:250},(_,i)=>({id:'stable-'+i,category:i%2?'A':'B'}));
+const stat=E.normalizeSeen(null);const firstCycle=new Set();let last=null;
+let seed=1789;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2**32;};
+for(let i=0;i<repeatCards.length;i++){const order=E.seenOrder(repeatCards,'all',stat,rng);const id=repeatCards[order[0]].id;assert.equal(firstCycle.has(id),false);assert.equal(order.length,250);firstCycle.add(id);E.recordSeen(stat,id);assert.equal(Object.values(stat.counts).reduce((a,b)=>a+b,0),i+1);last=id;}
+assert.equal(firstCycle.size,250);const secondCycle=new Set();
+for(let i=0;i<repeatCards.length;i++){const order=E.seenOrder(repeatCards,'all',stat,rng);const id=repeatCards[order[0]].id;assert.notEqual(id,last);assert.equal(secondCycle.has(id),false);secondCycle.add(id);E.recordSeen(stat,id);last=id;}
+assert.equal(secondCycle.size,250);assert.equal(Object.values(stat.counts).every(n=>n===2),true);
+// A category can cycle independently, but previously shown cards from that
+// category never get ahead of still-unseen cards after switching to all.
+const small=repeatCards.slice(0,8),s2=E.normalizeSeen(null),idsA=new Set();
+for(let i=0;i<4;i++){const ix=E.seenOrder(small,['A'],s2,rng)[0];assert.equal(small[ix].category,'A');idsA.add(ix);E.recordSeen(s2,small[ix].id);}
+assert.equal(idsA.size,4);for(let i=0;i<2;i++){const ix=E.seenOrder(small,'A',s2,rng)[0];assert.equal(small[ix].category,'A');E.recordSeen(s2,small[ix].id);}
+const allThen=E.seenOrder(small,'all',s2,rng);assert.ok(allThen.slice(0,4).every(i=>small[i].category==='B'));assert.ok(allThen.slice(4).every(i=>small[i].category==='A'));
+// Read invalid or old ledgers safely; count by stable ID independent of index.
+const roundtrip=E.normalizeSeen(JSON.parse(JSON.stringify(s2)));assert.deepEqual(roundtrip,s2);
+assert.deepEqual(Object.keys(E.normalizeSeen({counts:{bad:-1,also:1.5,ok:2}}).counts),['ok']);
+const swapped=[...small].reverse();assert.ok(E.seenOrder(swapped,['A','B'],s2,rng).slice(0,4).every(i=>swapped[i].category==='B'));
+// New card release appended to the future deck; no changing earlier or
+// undone-but-already-seen rounds, nor score/pending/history.
+const releaseCards=Array.from({length:250},(_,i)=>({id:'release-'+i,category:'test'}));
+const saved=E.newGame(['A','B'],20,[1,2,3,4,5],'test');saved.index=1;saved.players[0].bank=6;saved.players[1].pending=2;
+const releaseSeen=E.normalizeSeen({counts:{'release-4':3,'release-5':1}}),savedHistory=[JSON.parse(JSON.stringify(saved))];
+assert.ok(E.refreshSeenDeck(saved,savedHistory,releaseCards,releaseSeen,2,true,rng));
+assert.deepEqual(saved.order.slice(0,3),[1,2,3]);assert.equal(saved.order[saved.order.length-1],4);assert.equal(saved.order[saved.order.length-2],5);
+assert.ok(saved.order.includes(249));assert.equal(saved.players[0].bank,6);assert.equal(saved.players[1].pending,2);assert.deepEqual(savedHistory[0].order,saved.order);
+assert.equal(E.refreshSeenDeck(saved,savedHistory,releaseCards,releaseSeen,2,false,rng),false);
+console.log('Exposure memory: 2 × 250 unique short-game draws, category switches, stable IDs, added cards and undo prefix OK.');
