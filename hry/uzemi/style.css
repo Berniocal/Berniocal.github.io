@@ -28,3 +28,20 @@
    exact faction color; planned order counts remain black/blue/red. */
 .owner-mark{pointer-events:none;fill:#fff;stroke:#263338;stroke-width:1.55;paint-order:stroke;font-size:7px;font-weight:900;text-anchor:middle;dominant-baseline:middle}
 .plan-actions{display:flex;gap:4px;flex-shrink:0}.rank-dot{display:inline-block;width:10px;height:10px;border:1px solid #25353b;border-radius:50%;margin-right:7px}
+/* Private map replay, above the old optional text summary. */
+#reportDialog{width:min(96vw,690px);padding:14px;max-height:92dvh}
+.replay-head{display:flex;align-items:center;justify-content:space-between;margin:9px 0 5px;gap:6px}.replay-head button{min-height:29px;font-size:12px;padding:3px 8px}
+.replay-map-wrap{background:#1c2b32;border:1px solid var(--line);border-radius:11px;overflow:hidden;height:clamp(170px,34dvh,310px)}
+#replayMap{width:100%;height:100%;display:block}
+.battle-number,.battle-defense,.battle-loss,.battle-landmark{text-anchor:middle;dominant-baseline:middle;font-weight:900;pointer-events:none}
+.battle-number{font-size:11px}.battle-defense{font-size:7px;fill:#fff6e5;stroke:#253139;stroke-width:1.75;paint-order:stroke}.battle-loss{font-size:9px;fill:#ffb5af;stroke:#54232a;stroke-width:2;paint-order:stroke}.battle-landmark{font-size:13px;fill:#374b42;opacity:.8}
+.battle-arrow-moving{stroke-dasharray:4 2;animation:replayArrow .55s linear infinite}@keyframes replayArrow{to{stroke-dashoffset:-6}}
+.replay-sides{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.replay-side{flex:1 1 105px;display:grid;min-width:0;border:1px solid var(--line);border-top:4px solid var(--faction);border-radius:10px;padding:5px 8px;background:var(--surface2)}.replay-side small{font-size:11px;line-height:1.25;overflow-wrap:anywhere}.replay-side strong{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}.replay-passive{color:var(--muted)}
+.replay-result{min-height:2.4em;font-size:13px;font-weight:650;line-height:1.25;padding:5px 1px}.replay-controls{display:flex;justify-content:center;align-items:center;gap:7px;margin:4px 0 8px}.replay-controls button{min-height:33px;padding:5px 13px}.replay-controls button:first-child,.replay-controls button:last-child{font-size:22px;line-height:1}
+#reportDetails{font-size:13px;margin:8px 0}#reportDetails summary{cursor:pointer;color:var(--muted);font-weight:650}.event-line[role=button]{cursor:pointer}.event-line[role=button]:hover{color:var(--accent)}
+@media(max-width:420px){#reportDialog{padding:10px}.replay-map-wrap{height:clamp(150px,29dvh,245px)}.replay-side{padding:4px 6px}.replay-side strong{font-size:20px}.gamebar #replayBtn{padding:4px 5px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.battle-arrow-moving{animation:none}}
+
+.battle-origin-note{text-anchor:middle;dominant-baseline:middle;font-weight:800;font-size:6.5px;fill:#fff6e5;stroke:#253139;stroke-width:1.55;paint-order:stroke;pointer-events:none}
+
+#replayClock{font-size:10px;color:var(--muted);white-space:nowrap}

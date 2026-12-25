@@ -11,10 +11,10 @@ function check(packet){
 }
 for(const size of [4,5,6,8])for(const map of ['open','mountain','tunnel','desert','ice','forest'])for(const count of [2,4,8,12]){
  const roster=Array.from({length:count},(_,i)=>({name:'Český hráč '+i+' 🐎',kind:'bot',level:'medium',team:0}));
- let state=generateMap(roster,{size,map,rounds:3,start:5,limit:30});
+ let state=generateMap(roster,{size,map,rounds:3,start:5,limit:30}),reports=null;
  for(let r=1;r<=3;r++){
-  for(let me=0;me<count;me++)check({type:r===1?'state':'round',state,me,ready:[0],sync:r,report:{text:'Příští kolo. '.repeat(50)}});
-  let result=resolve(state,Object.fromEntries(state.players.map(p=>[p.id,botOrders(state,p.id,p.level)])));state=result.state;
+  for(let me=0;me<count;me++)check({type:r===1?'state':'round',state,me,ready:[0],sync:r,report:reports?.[me]??null});
+  let result=resolve(state,Object.fromEntries(state.players.map(p=>[p.id,botOrders(state,p.id,p.level)])));state=result.state;reports=result.reports;
  }
 }
 const unicode={type:'state',text:'🦊“\\ř”'.repeat(15000)};
