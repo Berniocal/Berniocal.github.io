@@ -38,3 +38,6 @@ Odstraněno dalších 79 karet s párováním tvrzení nebo obtížnými názvy 
 
 ## Vydání 8: logické hádanky a obrysy států
 Nahrazeny všechny 14 karty se školními výpočty. Šest nových zeměpisných karet (60 siluet) je vytvořeno z dat Natural Earth Admin 0 Countries 1:50m, public domain: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/. Sever je nahoře, měřítko je individuální, hlavní území bez vzdálených zámořských oblastí. Celkem 206 karet a 2 060 odpovědí. Nové zdroje, siluety i kompatibilní znění 14 změněných karet jsou obsaženy v offline balíčku.
+
+## Vydání 9: známé siluety
+40 pečlivě vybraných států (20 evropských a 20 dalších, včetně USA a Kanady). Dvě původní karty obrysů nahrazeny přímočarými otázkami o německých sousedech a vnitrozemských státech. Celkem stále 206 karet, 2060 odpovědí. Původní obrázky nezobrazuje nový balíček; jsou jen v kompatibilní záloze pro rozehrané zodpovězené karty.
