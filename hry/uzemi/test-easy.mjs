@@ -39,21 +39,22 @@ const set=(s,id,owner,troops,type='plain')=>Object.assign(s.cells[id],{owner,tro
   else assert(r.nextId-prev<=1,'one group per decision');
   assert(r.flights.every(f=>f.n<=5));
  }
- assert(r.nextId>1);assert(r.made[1]>=Math.floor(120/24),'training base production continues');
- assert(r.made[1]<r.made[0],'beginner has fewer base recruits');
+ assert(r.nextId>1);assert(r.made[1]>=Math.floor(120/8),'full base production continues');
+
 }
 {
  const s=generateMap(p,{size:4,goal:'rounds'});
  const human=Object.values(s.cells).find(c=>c.base===0),bot=Object.values(s.cells).find(c=>c.base===1);
- assert.equal(recruitmentInterval(s,human),8);assert.equal(recruitmentInterval(s,bot),24);
+ assert.equal(recruitmentInterval(s,human),8);assert.equal(recruitmentInterval(s,bot),8);
  const result=resolve(s,{}),snap=roundStats(result.state,1);
  assert.equal(result.state.cells[human.id].troops,human.troops+3);
- assert.equal(result.state.cells[bot.id].troops,bot.troops+1);
- assert.equal(snap.players[0].made,3);assert.equal(snap.players[1].made,1);
- const r=new RealTime(s);for(let t=0;t<23;t++)r.advance();assert.equal(r.made[1],0);r.advance();
- assert.equal(r.made[0],3);assert.equal(r.made[1],1);
- // Old host with no feature flag remains correctly displayed by a new guest.
- delete s.settings.easyTraining;assert.equal(recruitmentInterval(s,bot),8);assert.equal(roundStats(s,0).players[1].production,3);
+ assert.equal(result.state.cells[bot.id].troops,bot.troops+3);
+ assert.equal(snap.players[0].made,3);assert.equal(snap.players[1].made,3);
+ const r=new RealTime(s);for(let t=0;t<23;t++)r.advance();assert.equal(r.made[1],2);r.advance();
+ assert.equal(r.made[0],3);assert.equal(r.made[1],3);
+ // Legacy v14 host remains correctly displayed by a v15 guest.
+ assert.equal(roundStats(s,0).players[1].production,3);
+ s.settings.easyTraining=true;assert.equal(recruitmentInterval(s,bot),24);assert.equal(roundStats(s,0).players[1].production,1);
 }
 for(const map of Object.keys(MAPS)){
  let s=generateMap(p,{size:5,map,rounds:12});
@@ -64,4 +65,4 @@ for(const map of Object.keys(MAPS)){
   s=resolve(s,{0:medium,1:easy}).state;
  }
 }
-console.log('PASS easy: every other round, one small group, opening grace, base delay, 24-second live cadence, training production, valid deterministic gameplay on all maps');
+console.log('PASS easy: every other round, one small group, opening grace, base delay, 24-second live cadence, equal production, valid deterministic gameplay on all maps');
