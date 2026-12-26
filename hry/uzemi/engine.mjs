@@ -18,6 +18,8 @@ export function factionColors(players,teamMode=true){
 }
 export const baseGoal=s=>s.settings.goal==='bases';
 export const defense=c=>c.type==='base'?3:c.type==='fort'?2:1;
+export const easyTraining=(s,p)=>!!s.settings.easyTraining&&s.players[p]?.kind==='bot'&&s.players[p]?.level==='easy';
+export const recruitAmount=(s,c)=>c.type==='base'?(easyTraining(s,c.owner)?1:3):['barracks','village'].includes(c.type)?1:0;
 export function allied(s,a,b){return a>=0&&b>=0&&group(s.players[a])===group(s.players[b])}
 export function generateMap(players,settings={}){
   const count=players.length;
@@ -92,7 +94,7 @@ export function generateMap(players,settings={}){
   const seats=choice?.indices??Array.from({length:count},(_,i)=>Math.round(i*border.length/count)%border.length);
   players.forEach((p,i)=>{const c=cells[border[seats[i]]];c.owner=i;c.base=i;c.type='base';c.troops=settings.start??5});
   const colors=factionColors(players);
-  return {version:1,players:players.map((p,i)=>({...p,id:i,color:colors[i],team:Number(p.team)||0,race:raceId(p.race)})),settings:{map,size,goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
+  return {version:1,players:players.map((p,i)=>({...p,id:i,color:colors[i],team:Number(p.team)||0,race:raceId(p.race)})),settings:{map,size,easyTraining:players.some(p=>p.kind==='bot'&&p.level==='easy'),goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
 }
 export function neighbors(s,id){const c=s.cells[id];if(!c||c.type==='mountain')return [];const result=DIRS.map(([q,r])=>key(c.q+q,c.r+r)).filter(n=>s.cells[n]&&s.cells[n].type!=='mountain'&&!s.walls.includes(edge(id,n)));for(const [a,b] of s.tunnels){if(a===id)result.push(b);else if(b===id)result.push(a)}return [...new Set(result)]}
 export function ownArea(s,id,p){if(s.cells[id]?.owner!==p)return new Set();const seen=new Set([id]),q=[id];for(let i=0;i<q.length;i++)for(const n of neighbors(s,q[i]))if(s.cells[n].owner===p&&!seen.has(n)){seen.add(n);q.push(n)}return seen}
@@ -112,7 +114,7 @@ export function resolve(s,byPlayer={}){
   if(!baseGoal(next)&&played>=next.settings.rounds)next.finished=true;
   if(!next.finished){
     next.round++;
-    for(const c of Object.values(next.cells))if(c.owner>=0){if(c.type==='base')c.troops+=3;else if(c.type==='barracks'||c.type==='village')c.troops++}
+    for(const c of Object.values(next.cells))if(c.owner>=0){c.troops+=recruitAmount(next,c)}
   }
   return {state:next,reports,played};
 }
@@ -187,7 +189,54 @@ export function ranking(s){
   const teams=new Map();for(const r of rows){const g=group(s.players[r.id]);if(!teams.has(g))teams.set(g,{key:g,team:r.team,points:0,tiles:0,members:[],alive:0});const t=teams.get(g);t.points+=r.points;t.tiles+=r.tiles;t.members.push(r);if(!s.players[r.id].eliminated)t.alive++}
   return [...teams.values()].sort((a,b)=>(baseGoal(s)?Number(b.alive>0)-Number(a.alive>0):0)||b.points-a.points||b.tiles-a.tiles||a.key.localeCompare(b.key));
 }
-export function botOrders(s,p,level='medium'){
+// Beginner opponent: fewer decisions, single-source actions and a learning window.
+// Movement and combat are unchanged; the explicitly labelled training handicap
+// gives an easy computer one base recruit per round instead of three.
+export const EASY_BOT={roundsEvery:2,liveEvery:24,enemyRound:5,enemySeconds:90,baseRound:9,baseSeconds:180,earlyRound:9,earlySeconds:180};
+function easyBotOrders(s,p,elapsed){
+  const live=s.settings.pace==='live',age=live?elapsed:s.round;
+  if(!live&&(s.round-1)%EASY_BOT.roundsEvery!==0)return [];
+  const enemyAllowed=age>=(live?EASY_BOT.enemySeconds:EASY_BOT.enemyRound);
+  const baseAllowed=age>=(live?EASY_BOT.baseSeconds:EASY_BOT.baseRound);
+  const early=age<(live?EASY_BOT.earlySeconds:EASY_BOT.earlyRound);
+  const cap=early?5:10,moveCap=early?5:10;
+  const cells=Object.values(s.cells).filter(c=>c.owner===p).sort((a,b)=>a.id.localeCompare(b.id));
+  const targets=c=>neighbors(s,c.id).map(id=>s.cells[id]).filter(t=>t.owner!==p&&!allied(s,p,t.owner)&&
+    (t.owner<0||enemyAllowed)&&(t.base===null||baseGoal(s)&&baseAllowed));
+  const avail=c=>Math.max(0,c.troops-(c.type==='base'?1:0));
+  const attacks=[];
+  for(const c of cells)for(const t of targets(c)){
+    const need=t.troops+defense(t)+1;
+    if(need>Math.min(avail(c),cap))continue;
+    // Learnable expansion: neutral, lightly defended tiles first; no sophisticated
+    // building/base rush, no combining forces from several origins.
+    const n=Math.min(avail(c),cap,need+(t.owner<0&&c.troops>=need+2?1:0));
+    attacks.push({from:c.id,to:t.id,n,neutral:t.owner<0,need});
+  }
+  attacks.sort((a,b)=>Number(b.neutral)-Number(a.neutral)||a.need-b.need||a.to.localeCompare(b.to)||a.from.localeCompare(b.from));
+  if(attacks.length){const {from,to,n}=attacks[0];return [{from,to,n}]}
+  // If a border lacks units, slowly transfer one group from a safe interior.
+  // Never mobilize every garrison in one decision or send a whole reserve.
+  const moves=[];
+  for(const c of cells){
+    const n=Math.min(avail(c),moveCap);if(n<2)continue;
+    const reachable=ownArea(s,c.id,p);
+    for(const id of reachable){
+      if(id===c.id)continue;
+      const front=s.cells[id],near=targets(front);
+      if(!near.length)continue;
+      const need=Math.min(...near.map(t=>t.troops+defense(t)+1));
+      if(front.troops>=Math.min(cap,need)||front.troops>=c.troops)continue;
+      moves.push({from:c.id,to:id,n,shortage:Math.max(0,need-front.troops),neutral:near.some(t=>t.owner<0),size:c.troops});
+    }
+  }
+  moves.sort((a,b)=>Number(b.neutral)-Number(a.neutral)||a.shortage-b.shortage||b.size-a.size||a.to.localeCompare(b.to)||a.from.localeCompare(b.from));
+  if(moves.length){const {from,to,n}=moves[0];return [{from,to,n}]}
+  return [];
+}
+export function botOrders(s,p,level='medium',{elapsed=s.live?.elapsed||0}={}){
+  if(level==='easy'){if(s.players[p]?.eliminated||s.finished)return [];return easyBotOrders(s,p,elapsed);}
+
   if(s.players[p]?.eliminated)return [];
   const orders=[],cells=Object.values(s.cells).filter(c=>c.owner===p),remaining=Object.fromEntries(cells.map(c=>[c.id,c.troops]));
   const priority=c=>({base:baseGoal(s)?40:0,barracks:7,village:6,fort:3,tunnel:2,plain:0,ruins:0}[c.type]||0)+(s.settings.size-dist(c.q,c.r))*.3;
@@ -197,8 +246,8 @@ export function botOrders(s,p,level='medium'){
       remaining[c.id]=Math.max(0,c.troops-Math.min(c.troops,Math.ceil(threat*.35)))}
   }
   const candidates=targets.map(t=>{const src=neighbors(s,t.id).filter(n=>s.cells[n].owner===p),need=t.troops+defense(t)+1;return {t,src,need,score:priority(t)+ (t.owner>=0?2:0)-need*.55}}).filter(x=>x.src.length);
-  candidates.sort((a,b)=>level==='easy'?a.t.id.localeCompare(b.t.id):b.score-a.score||a.t.id.localeCompare(b.t.id));
-  for(const a of candidates){let need=a.need;if(a.src.reduce((n,id)=>n+remaining[id],0)<need)continue;for(const id of a.src.sort((x,y)=>remaining[y]-remaining[x]||x.localeCompare(y))){const n=Math.min(need,remaining[id]);if(n){orders.push({from:id,to:a.t.id,n});remaining[id]-=n;need-=n}if(!need)break}if(level==='easy')break}
+  candidates.sort((a,b)=>b.score-a.score||a.t.id.localeCompare(b.t.id));
+  for(const a of candidates){let need=a.need;if(a.src.reduce((n,id)=>n+remaining[id],0)<need)continue;for(const id of a.src.sort((x,y)=>remaining[y]-remaining[x]||x.localeCompare(y))){const n=Math.min(need,remaining[id]);if(n){orders.push({from:id,to:a.t.id,n});remaining[id]-=n;need-=n}if(!need)break}}
   for(const c of cells){if(remaining[c.id]<1)continue;const reachable=ownArea(s,c.id,p);const fronts=[...reachable].map(id=>({id,score:Math.max(-100,...neighbors(s,id).filter(n=>targets.some(t=>t.id===n)).map(n=>priority(s.cells[n])-s.cells[n].troops*.6))})).filter(x=>x.id!==c.id&&x.score>-100).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
     if(fronts.length&&(!neighbors(s,c.id).some(id=>targets.some(t=>t.id===id))||s.cells[c.id].type==='base')){orders.push({from:c.id,to:fronts[0].id,n:remaining[c.id]});remaining[c.id]=0}
   }
