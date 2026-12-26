@@ -107,7 +107,7 @@ function renderLobby(){
   })
 }
 function addBot(){if(roster.length>=12)return;roster.push({name:'Počítač '+(roster.filter(p=>p.kind==='bot').length+1),kind:'bot',level:'medium',team:0,race:Object.keys(RACES)[roster.length%Object.keys(RACES).length]});renderLobby();publishLobby()}
-function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;$('guestQR').hidden=true;net.send(id,{type:'hello',name:currentName(),protocol:4,rulesVersion:11,race:preferredRace});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){remoteId=null;if(!state)$('guestQR').hidden=false;status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];syncPending.delete(id);finishSync();broadcastReady();gameMsg(roster[i].name+' se odpojil.');maybeResolve()}}}})}
+function makeNet(){return new Network({receive:receivePacket,status,joined:id=>{if(role==='guest'){remoteId=id;$('guestQR').hidden=true;net.send(id,{type:'hello',name:currentName(),protocol:4,rulesVersion:12,race:preferredRace});status('Připojeno. Čekám na místnost.')}else status('Hráč se připojuje…');closeDialog('qrDialog')},left:id=>{if(role==='guest'){remoteId=null;if(!state)$('guestQR').hidden=false;status('Zakladatel se odpojil.');gameMsg('Spojení se zakladatelem přerušeno.');locked=true;if(state)renderGame()}else{const i=roster.findIndex(p=>p.link===id);if(i<0)return;if(!state){roster.splice(i,1);renderLobby();publishLobby()}else{roster[i].offline=true;readySet.add(i);orders[i]=orders[i]||[];syncPending.delete(id);finishSync();broadcastReady();gameMsg(roster[i].name+' se odpojil.');maybeResolve()}}}})}
 function beginLobby(r){cleanUp();role=r;mode='lobby';error('');status('');code=r==='host'?roomCode():'';roster=r==='guest'?[]:[{name:currentName(),kind:'human',team:0,race:preferredRace}];if(r==='local')roster.push({name:'Počítač 1',kind:'bot',level:'medium',team:0,race:'elf'});renderLobby()}
 $('newLocal').onclick=()=>beginLobby('local');
 $('newOnline').onclick=()=>{beginLobby('host');net=makeNet();try{net.online('host',code)}catch(e){status(e.message)}};
@@ -203,7 +203,7 @@ function getBatches(id){
   draft.forEach((o,i)=>{if(o.to===id)out.push({kind:'plan',from:o.from,index:i,max:o.n,label:'Plán z '+coord(o.from)})});return out;
 }
 function selectedBatch(){if(!selected)return null;return getBatches(selected.id)[selected.batch||0]||null}
-function selectCell(id){const batches=getBatches(id);if(batches.length){selected={id,batch:0,n:Math.min(2,batches[0].max)};gameMsg('Vyber cíl přesunu nebo útoku.')}else{selected=null;const c=state.cells[id];gameMsg(labels[c.type]+' '+coord(id)+' · '+pname(c.owner)+' · '+c.troops+' vojáků')}renderGame()}
+function selectCell(id){const batches=getBatches(id);if(batches.length){selected={id,batch:0,n:Math.min(2,batches[0].max)};gameMsg('Vyber cíl přesunu nebo útoku.')}else{selected=null;const c=state.cells[id];gameMsg(labels[c.type]+' '+coord(id)+' · '+pname(c.owner)+' · '+c.troops+' vojáků')}renderGame();if(selected)revealSelection()}
 function tapCell(id){
   if(locked||state.finished||performance.now()<suppressTapUntil)return;
   if(!selected){selectCell(id);return}
@@ -218,7 +218,7 @@ function tapCell(id){
   selectCell(id);
 }
 function setQty(n){const b=selectedBatch();if(!b)return;selected.n=Math.max(1,Math.min(b.max,Math.round(n)));$('qty').value=selected.n;$('qtyValue').textContent=selected.n;renderBoard()}
-$('qty').oninput=e=>setQty(+e.target.value);$('less').onclick=()=>selected&&setQty(selected.n-1);$('more').onclick=()=>selected&&setQty(selected.n+1);$('allQty').onclick=()=>selected&&setQty(selectedBatch().max);$('cancelSelection').onclick=()=>{selected=null;renderGame()};$('batch').onchange=e=>{selected.batch=+e.target.value;selected.n=Math.min(2,selectedBatch().max);renderGame()};
+$('qty').oninput=e=>setQty(+e.target.value);$('less').onclick=()=>selected&&setQty(selected.n-1);$('more').onclick=()=>selected&&setQty(selected.n+1);$('allQty').onclick=()=>selected&&setQty(selectedBatch().max);$('cancelSelection').onclick=()=>{selected=null;renderGame()};$('batch').onchange=e=>{selected.batch=+e.target.value;selected.n=Math.min(2,selectedBatch().max);renderGame();revealSelection()};
 function updateTimer(){
  const t=$('timer'),seconds=deadline?Math.max(0,Math.ceil((deadline-performance.now())/1000)):0;
  t.hidden=!deadline||!state||state.finished||!state.settings.limit;
@@ -342,16 +342,50 @@ function renderBoard(){
 const MIN_ZOOM=1,MAX_ZOOM=6;
 function initialZoom(size){return innerWidth<=760?Math.min(3.2,Math.max(1.45,(size*2+1)/7.5,innerHeight/innerWidth*1.1)):1}
 function sizeBoard(){
- const pane=$('mapScroll'),board=$('board');if(!pane.clientWidth||!pane.clientHeight)return;
- const fit=Math.min(pane.clientWidth,pane.clientHeight*boardAspect);board.style.width=(Math.max(1,fit)*zoom)+'px';
+ const pane=$('mapScroll'),board=$('board'),stage=$('mapStage');if(!pane.clientWidth||!pane.clientHeight)return;
+ const w=Math.max(1,Math.min(pane.clientWidth,pane.clientHeight*boardAspect))*zoom,h=w/boardAspect;
+ // Reserve half a viewport of free panning beyond each edge. Even the
+ // extreme corner hex can reach the centre and clear floating controls.
+ board.style.width=w+'px';stage.style.width=Math.ceil(w+pane.clientWidth)+'px';stage.style.height=Math.ceil(h+pane.clientHeight)+'px';
 }
-window.addEventListener('resize',()=>{if(state)sizeBoard()});
+function centerBoard(){
+ const pane=$('mapScroll');pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2;pane.scrollTop=(pane.scrollHeight-pane.clientHeight)/2;
+}
+window.addEventListener('resize',()=>{if(state&&screen==='game'){adjustZoom(zoom);if(selected)revealSelection()}});
 function zoomButtons(){ $('zoomOut').disabled=zoom<=MIN_ZOOM+.001;$('zoomIn').disabled=zoom>=MAX_ZOOM-.001 }
 function focusOwnBase(){
- if(!state||zoom<=1)return;
- const pane=$('mapScroll'),base=Object.values(state.cells).find(c=>c.type==='base'&&c.owner===me),el=base&&[...$('board').querySelectorAll('polygon[data-cell]')].find(e=>e.dataset.cell===base.id);
- if(!el)return;const a=el.getBoundingClientRect(),b=pane.getBoundingClientRect();
- pane.scrollLeft+=a.left+a.width/2-b.left-pane.clientWidth/2;pane.scrollTop+=a.top+a.height/2-b.top-pane.clientHeight/2;
+ if(!state)return;
+ if(zoom<=1){centerBoard();return}
+ const pane=$('mapScroll'),base=Object.values(state.cells).find(c=>c.type==='base'&&c.owner===me),el=base&&$('board').querySelector('polygon[data-cell="'+base.id+'"]');
+ if(!el){centerBoard();return}const a=el.getBoundingClientRect(),b=pane.getBoundingClientRect(),map=$('board').getBoundingClientRect();
+ // Start with the map filling as much of the viewport as possible. The
+ // extra panning area remains available when a player needs the edge.
+ const clamp=(n,lo,hi)=>hi<lo?(lo+hi)/2:Math.min(hi,Math.max(lo,n));
+ const x0=pane.scrollLeft+map.left-b.left,y0=pane.scrollTop+map.top-b.top;
+ pane.scrollLeft=clamp(pane.scrollLeft+(a.left+a.right-b.left-b.right)/2,x0,x0+map.width-pane.clientWidth);
+ pane.scrollTop=clamp(pane.scrollTop+(a.top+a.bottom-b.top-b.bottom)/2,y0,y0+map.height-pane.clientHeight);
+}
+function revealSelection(){
+ if(!selected||!state||locked||$('selectionPanel').hidden)return;
+ const origin=state.cells[selected.id];if(!origin)return;
+ const pane=$('mapScroll'),p=pane.getBoundingClientRect(),panel=$('selectionPanel').getBoundingClientRect(),left=document.querySelector('.float-left').getBoundingClientRect(),right=$('planList').getBoundingClientRect(),ctx=document.querySelector('.game-context').getBoundingClientRect();
+ const safe={left:Math.max(p.left+8,left.right+6),right:Math.min(p.right-8,right.left-6),top:Math.max(p.top+8,ctx.bottom+6),bottom:Math.min(p.bottom-8,panel.top-25)};
+ // Only geometrically adjacent cells (not distant tunnel exits) must fit
+ // together. If magnified too far to fit all, keep the source centred in
+ // the clear area; the user can still pan to any neighbour or tunnel.
+ const boxes=Object.values(state.cells).filter(c=>dist(c.q-origin.q,c.r-origin.r)<=1).map(c=>$('board').querySelector('polygon[data-cell="'+c.id+'"]')?.getBoundingClientRect()).filter(Boolean);
+ if(!boxes.length)return;
+ const bounds={left:Math.min(...boxes.map(b=>b.left)),right:Math.max(...boxes.map(b=>b.right)),top:Math.min(...boxes.map(b=>b.top)),bottom:Math.max(...boxes.map(b=>b.bottom))};
+ const src=$('board').querySelector('polygon[data-cell="'+origin.id+'"]').getBoundingClientRect();
+ function shift(lo,hi,slo,shi,sourceLo,sourceHi){
+  if(shi<=slo)return 0;
+  if(hi-lo>shi-slo)return (sourceLo+sourceHi-slo-shi)/2;
+  if(lo<slo)return lo-slo;
+  if(hi>shi)return hi-shi;
+  return 0;
+ }
+ pane.scrollLeft+=shift(bounds.left,bounds.right,safe.left,safe.right,src.left,src.right);
+ pane.scrollTop+=shift(bounds.top,bounds.bottom,safe.top,safe.bottom,src.top,src.bottom);
 }
 function zoomAnchor(clientX,clientY){
  const b=$('board').getBoundingClientRect();return {x:(clientX-b.left)/Math.max(1,b.width),y:(clientY-b.top)/Math.max(1,b.height)};
@@ -364,7 +398,7 @@ function adjustZoom(z,point=null){
  if(!state)return;const pane=$('mapScroll'),r=pane.getBoundingClientRect(),cx=point?.x??r.left+pane.clientWidth/2,cy=point?.y??r.top+pane.clientHeight/2;
  scaleBoard(z,zoomAnchor(cx,cy),cx,cy);
 }
-$('zoomIn').onclick=()=>{closeDialog('gameMenuDialog');adjustZoom(zoom*1.3)};$('zoomOut').onclick=()=>{closeDialog('gameMenuDialog');adjustZoom(zoom/1.3)};$('zoomReset').onclick=()=>{closeDialog('gameMenuDialog');adjustZoom(1);$('mapScroll').scrollTo(0,0)};
+$('zoomIn').onclick=()=>{closeDialog('gameMenuDialog');adjustZoom(zoom*1.3)};$('zoomOut').onclick=()=>{closeDialog('gameMenuDialog');adjustZoom(zoom/1.3)};$('zoomReset').onclick=()=>{closeDialog('gameMenuDialog');adjustZoom(1);centerBoard()};
 const pane=$('mapScroll');let pinch=null;
 function touchPoint(t){const [a,b]=t;return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}}
 pane.addEventListener('touchstart',e=>{
@@ -496,4 +530,4 @@ $('qrCopy').onclick=async()=>{try{const value=$('qrValue').value;await navigator
 async function useToken(token){try{if(qrStage==='host'){await net.finish(token);$('qrText').textContent='Čekám na přímé spojení…'}else if(qrStage==='guest'){const desc=await net.answer(token);code=net.code;renderLobby();qrSetOutput(desc,'Ukaž odpověď hostiteli, aby ji naskenoval.');qrStage='answer';$('qrScan').hidden=true;$('qrPaste').hidden=true;$('qrUse').hidden=true}}catch(e){$('qrText').textContent=e.message;$('qrScan').hidden=false;$('qrCanvas').hidden=!qrOutput}}
 $('qrDialog').addEventListener('close',stopCamera);
 const join=new URLSearchParams(location.search).get('join');if(FIVE.test(join||''))$('joinCode').value=join;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=11').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=12').catch(()=>{});
