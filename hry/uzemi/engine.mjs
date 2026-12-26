@@ -104,12 +104,25 @@ function addLoss(reports,p,other,side,n){if(p<0||!n)return;const r=reports[p];co
 export function resolve(s,byPlayer={}){
   if(s.finished)throw new Error('Hra skončila.');
   for(const p of s.players)if(!validateOrders(s,p.id,byPlayer[p.id]||[]))throw new Error('Neplatný tah: '+p.name);
-  const next=cp(s),reports=s.players.map(playerRep),inbound={},retreat=[];
-  // All departures first, all friendly movement second; no player can use incoming troops in this turn.
-  for(const p of s.players)for(const o of byPlayer[p.id]||[]){next.cells[o.from].troops-=o.n;(inbound[o.to]??=[]).push({...o,p:p.id})}
+  const departed=cp(s),inbound={};
+  // All departures first; units are available at their destination only after combat.
+  for(const p of s.players)for(const o of byPlayer[p.id]||[]){departed.cells[o.from].troops-=o.n;(inbound[o.to]??=[]).push({...o,p:p.id})}
+  const {state:next,reports}=resolveInbound(departed,inbound);
+  const played=next.round;
+  if(!baseGoal(next)&&played>=next.settings.rounds)next.finished=true;
+  if(!next.finished){
+    next.round++;
+    for(const c of Object.values(next.cells))if(c.owner>=0){if(c.type==='base')c.troops+=3;else if(c.type==='barracks'||c.type==='village')c.troops++}
+  }
+  return {state:next,reports,played};
+}
+// Resolve already-departed groups together against the current garrison.
+// No recruitment or time advancement: both modes reuse the same combat.
+export function resolveInbound(s,inbound,{patrol=true,returning=[]}={}){
+  const next=cp(s),reports=s.players.map(playerRep),retreat=[...returning];
   for(const [id,arr] of Object.entries(inbound))for(const o of arr)if(s.cells[id].owner===o.p)next.cells[id].troops+=o.n;
   // Neutral patrols follow a fixed route before combat, if both cells remain neutral.
-  for(const pt of next.patrols){if(!pt.alive)continue;const a=pt.path[pt.at],j=(pt.at+1)%pt.path.length,b=pt.path[j];if(next.cells[a].owner!==-1||next.cells[a].troops<=0){pt.alive=false;continue}if(next.cells[b].owner===-1&&neighbors(s,a).includes(b)){next.cells[a].troops--;next.cells[b].troops++;pt.at=j}}
+  if(patrol)for(const pt of next.patrols){if(!pt.alive)continue;const a=pt.path[pt.at],j=(pt.at+1)%pt.path.length,b=pt.path[j];if(next.cells[a].owner!==-1||next.cells[a].troops<=0){pt.alive=false;continue}if(next.cells[b].owner===-1&&neighbors(s,a).includes(b)){next.cells[a].troops--;next.cells[b].troops++;pt.at=j}}
   for(const id of Object.keys(inbound).sort()){
     const c=next.cells[id],owner=s.cells[id].owner,attacks=inbound[id].filter(o=>o.p!==owner);
     if(!attacks.length)continue;
@@ -166,13 +179,7 @@ export function resolve(s,byPlayer={}){
     const living=[...new Set(next.players.filter(p=>!p.eliminated).map(group))];
     if(living.length<=1){next.finished=true;next.winnerGroups=living;}
   }
-  const played=next.round;
-  if(!baseGoal(next)&&played>=next.settings.rounds)next.finished=true;
-  if(!next.finished){
-    next.round++;
-    for(const c of Object.values(next.cells))if(c.owner>=0){if(c.type==='base')c.troops+=3;else if(c.type==='barracks'||c.type==='village')c.troops++}
-  }
-  return {state:next,reports,played};
+  return {state:next,reports};
 }
 export function ranking(s){
   const rows=s.players.map(p=>({id:p.id,name:p.name,team:p.team,color:p.color,tiles:0,points:0,troops:0}));

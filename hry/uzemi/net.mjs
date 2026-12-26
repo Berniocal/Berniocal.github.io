@@ -96,7 +96,7 @@ export class Network {
     // If the event fired before handlers were attached, the channel is already open.
     if(c.open)begin();
   }
-  incoming(id,p){if(!this.alive)return;const link=this.links.get(id);if(!link)return;p=link.reader.receive(p);if(!p||typeof p!=='object'||!['hello','race','lobby','state','draft','ready','round','leave','error','stateAck','syncReady'].includes(p.type))return;let size;try{size=JSON.stringify(p).length}catch{return}if(size<=240000)this.receive?.(id,p)}
+  incoming(id,p){if(!this.alive)return;const link=this.links.get(id);if(!link)return;p=link.reader.receive(p);if(!p||typeof p!=='object'||!['hello','race','lobby','state','draft','ready','round','leave','error','stateAck','syncReady','liveCommand','liveUpdate'].includes(p.type))return;let size;try{size=JSON.stringify(p).length}catch{return}if(size<=240000)this.receive?.(id,p)}
   drop(id){const l=this.links.get(id);if(l){this.links.delete(id);if(this.alive&&l.open)this.left?.(id)}}
   send(id,p){try{const link=this.links.get(id);if(!link?.open)return false;for(const f of frames(p))if(!link.send(f))return false;return true}catch{return false}}
   seal(){this.sealed=true;}
