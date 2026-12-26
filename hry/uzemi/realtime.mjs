@@ -1,7 +1,7 @@
-import {neighbors,validDest,validateOrders,resolveInbound,botOrders,allied,baseGoal} from './engine.mjs';
+import {neighbors,validDest,validateOrders,resolveInbound,botOrders,allied,baseGoal,EASY_BOT,easyTraining} from './engine.mjs';
 export const RT={step:1,edge:4,base:8,building:24,history:24};
 const copy=o=>JSON.parse(JSON.stringify(o));
-const interval=c=>c.type==='base'?RT.base:['barracks','village'].includes(c.type)?RT.building:0;
+export const recruitmentInterval=(s,c)=>c.type==='base'?(easyTraining(s,c.owner)?24:RT.base):['barracks','village'].includes(c.type)?RT.building:0;
 export function pathFor(s,p,from,to){
  if(!validDest(s,p,from,to))return null;
  if(s.cells[to].owner!==p)return [from,to];
@@ -16,7 +16,7 @@ export class RealTime {
   this.refreshRecruitment({});this.publicClock();
  }
  publicClock(){this.state.live={elapsed:this.elapsed,production:[...this.made],recruits:{...this.recruits},inTransit:this.state.players.map(p=>this.flights.filter(f=>f.p===p.id).reduce((a,f)=>a+f.n,0))};}
- refreshRecruitment(old){for(const c of Object.values(this.state.cells)){const gap=interval(c);if(c.owner<0||!gap){delete this.recruits[c.id];continue}if(!this.recruits[c.id]||old[c.id]!==undefined&&old[c.id]!==c.owner)this.recruits[c.id]=this.elapsed+gap}}
+ refreshRecruitment(old){for(const c of Object.values(this.state.cells)){const gap=recruitmentInterval(this.state,c);if(c.owner<0||!gap){delete this.recruits[c.id];continue}if(!this.recruits[c.id]||old[c.id]!==undefined&&old[c.id]!==c.owner)this.recruits[c.id]=this.elapsed+gap}}
  launch(p,orders){
   if(!validateOrders(this.state,p,orders)||orders.length>80||this.flights.filter(f=>f.p===p).length+orders.length>80)return false;
   const planned=orders.map(o=>({...o,path:pathFor(this.state,p,o.from,o.to),kind:this.state.cells[o.to].owner===p?'move':'attack'}));if(planned.some(o=>!o.path))return false;
@@ -48,10 +48,10 @@ export class RealTime {
   if(!baseGoal(this.state)&&this.elapsed>=this.state.settings.minutes*60)this.state.finished=true;
   this.refreshRecruitment(old);
   if(!this.state.finished)for(const c of Object.values(this.state.cells)){
-   const gap=interval(c);if(c.owner>=0&&gap&&this.recruits[c.id]<=this.elapsed){c.troops++;this.made[c.owner]++;this.recruits[c.id]=this.elapsed+gap}
+   const gap=recruitmentInterval(this.state,c);if(c.owner>=0&&gap&&this.recruits[c.id]<=this.elapsed){c.troops++;this.made[c.owner]++;this.recruits[c.id]=this.elapsed+gap}
   }
   // Bot orders are issued on deterministic intervals with differing reaction speed.
-  if(!this.state.finished)for(const p of this.state.players){if(p.kind!=='bot'||p.eliminated)continue;const every={easy:10,medium:7,hard:5}[p.level]||7;if(this.elapsed%every===0)this.launch(p.id,botOrders(this.state,p.id,p.level).slice(0,Math.max(0,80-this.flights.filter(f=>f.p===p.id).length)))}
+  if(!this.state.finished)for(const p of this.state.players){if(p.kind!=='bot'||p.eliminated)continue;const every={easy:EASY_BOT.liveEvery,medium:7,hard:5}[p.level]||7;if(this.elapsed%every===0)this.launch(p.id,botOrders(this.state,p.id,p.level,{elapsed:this.elapsed}).slice(0,Math.max(0,80-this.flights.filter(f=>f.p===p.id).length)))}
   if(this.state.finished){ // All still-travelling units stop: return home if possible, otherwise retreat.
    for(const f of this.flights){const dest=this.state.cells[f.from]?.owner===f.p?f.from:neighbors(this.state,f.from).sort().find(id=>this.state.cells[id].owner===f.p);if(dest&&!this.state.players[f.p].eliminated)this.state.cells[dest].troops+=f.n}
    this.flights=[];

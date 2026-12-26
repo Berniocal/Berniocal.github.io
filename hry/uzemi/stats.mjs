@@ -1,5 +1,5 @@
 /* Public end-of-round statistics; no private orders or opponent reports. */
-import {dist} from './engine.mjs';
+import {dist,easyTraining} from './engine.mjs';
 import {raceName} from './races.mjs';
 export const statsFields=['tiles','center','points','troops','bases','villages','forts','barracks','production','made','strategy'];
 export function roundStats(state,round){
@@ -10,7 +10,7 @@ export function roundStats(state,round){
   if(c.type==='base')p.bases++;else if(c.type==='village')p.villages++;else if(c.type==='fort')p.forts++;else if(c.type==='barracks')p.barracks++;
  }
  for(const p of players){
-  p.production=3*p.bases+p.villages+p.barracks;if(state.live)p.troops+=state.live.inTransit[p.id]||0;
+  p.production=(easyTraining(state,p.id)?1:3)*p.bases+p.villages+p.barracks;if(state.live)p.troops+=state.live.inTransit[p.id]||0;
   // Engine makes new units only after a nonterminal completed round.
   p.made=round>0&&!state.finished?p.production:0;
   // Explicit, non-binding estimate of current strength and 3 rounds of
