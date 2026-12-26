@@ -18,6 +18,7 @@ export function factionColors(players,teamMode=true){
 }
 export const baseGoal=s=>s.settings.goal==='bases';
 export const defense=c=>c.type==='base'?3:c.type==='fort'?2:1;
+// Legacy v14 hosts may send a training handicap in their state. New games never set it.
 export const easyTraining=(s,p)=>!!s.settings.easyTraining&&s.players[p]?.kind==='bot'&&s.players[p]?.level==='easy';
 export const recruitAmount=(s,c)=>c.type==='base'?(easyTraining(s,c.owner)?1:3):['barracks','village'].includes(c.type)?1:0;
 export function allied(s,a,b){return a>=0&&b>=0&&group(s.players[a])===group(s.players[b])}
@@ -94,7 +95,7 @@ export function generateMap(players,settings={}){
   const seats=choice?.indices??Array.from({length:count},(_,i)=>Math.round(i*border.length/count)%border.length);
   players.forEach((p,i)=>{const c=cells[border[seats[i]]];c.owner=i;c.base=i;c.type='base';c.troops=settings.start??5});
   const colors=factionColors(players);
-  return {version:1,players:players.map((p,i)=>({...p,id:i,color:colors[i],team:Number(p.team)||0,race:raceId(p.race)})),settings:{map,size,easyTraining:players.some(p=>p.kind==='bot'&&p.level==='easy'),goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
+  return {version:1,players:players.map((p,i)=>({...p,id:i,color:colors[i],team:Number(p.team)||0,race:raceId(p.race)})),settings:{map,size,goal:settings.goal==='bases'?'bases':'rounds',rounds:Math.max(3,Math.min(50,Number(settings.rounds)||12)),limit:Math.max(0,Math.min(300,Number(settings.limit)||0)),start:settings.start??5},cells,walls,tunnels,patrols,round:1,finished:false};
 }
 export function neighbors(s,id){const c=s.cells[id];if(!c||c.type==='mountain')return [];const result=DIRS.map(([q,r])=>key(c.q+q,c.r+r)).filter(n=>s.cells[n]&&s.cells[n].type!=='mountain'&&!s.walls.includes(edge(id,n)));for(const [a,b] of s.tunnels){if(a===id)result.push(b);else if(b===id)result.push(a)}return [...new Set(result)]}
 export function ownArea(s,id,p){if(s.cells[id]?.owner!==p)return new Set();const seen=new Set([id]),q=[id];for(let i=0;i<q.length;i++)for(const n of neighbors(s,q[i]))if(s.cells[n].owner===p&&!seen.has(n)){seen.add(n);q.push(n)}return seen}
@@ -190,8 +191,7 @@ export function ranking(s){
   return [...teams.values()].sort((a,b)=>(baseGoal(s)?Number(b.alive>0)-Number(a.alive>0):0)||b.points-a.points||b.tiles-a.tiles||a.key.localeCompare(b.key));
 }
 // Beginner opponent: fewer decisions, single-source actions and a learning window.
-// Movement and combat are unchanged; the explicitly labelled training handicap
-// gives an easy computer one base recruit per round instead of three.
+// All difficulties have the same production, movement and combat rules.
 export const EASY_BOT={roundsEvery:2,liveEvery:24,enemyRound:5,enemySeconds:90,baseRound:9,baseSeconds:180,earlyRound:9,earlySeconds:180};
 function easyBotOrders(s,p,elapsed){
   const live=s.settings.pace==='live',age=live?elapsed:s.round;
