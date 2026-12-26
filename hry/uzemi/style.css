@@ -75,3 +75,78 @@
 
 .stats-jump{min-height:29px;font-size:12px;padding:3px 8px;margin-bottom:4px}
 @media(max-width:600px){.stats-axis{font-size:12px}}
+
+/* Map-first gameplay. No bar, no panel behind the floating controls. */
+body.playing{overflow:hidden}
+body.playing>header{display:none}
+.game.screen{position:fixed;inset:0;max-width:none;padding:0;margin:0;display:block;background:var(--map);overflow:hidden;--float:48px;--gutter:10px}
+.game .map-scroll{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;min-height:0;max-height:none;display:flex;align-items:flex-start;overflow:auto;scrollbar-width:thin}
+.game .map-scroll svg{flex:none;min-width:0;max-width:none;height:auto;margin:auto}
+.game-context{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2;max-width:calc(100% - 140px);display:flex;align-items:center;gap:7px;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:4px 11px;font-size:12px;box-shadow:0 2px 6px #0003;white-space:nowrap;overflow:hidden}
+.game-context #roundLabel{white-space:nowrap;color:var(--muted);font-size:11px;font-weight:650}
+.game-context #who{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.float-left{position:absolute;top:max(var(--gutter),env(safe-area-inset-top));left:max(var(--gutter),env(safe-area-inset-left));z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:calc(100% - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;overflow-x:visible;padding:2px}
+.float-left::-webkit-scrollbar,.float-orders::-webkit-scrollbar{display:none}
+.float-button,.float-stat{box-sizing:border-box;width:var(--float);height:var(--float);min-height:var(--float);padding:0;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 3px 8px #0004;position:relative}
+.float-button svg,.order-route svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none}
+.float-button.ready-float{background:#ace7cd;color:#10543b;border:1px solid #6ebd97}
+.float-button.ready-float.submitted{background:var(--surface2);color:var(--muted);opacity:.85}
+.float-button.timer{font-size:13px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--accent);border:2px solid var(--accent)}
+.float-button.timer.urgent{border-color:#f36d7d;color:#ff8794}
+.float-totals{display:flex;flex-direction:column;gap:7px;margin-top:3px}
+.float-stat{grid-template-rows:1fr auto;align-content:center;justify-items:center;gap:0;box-shadow:0 2px 6px #0004;font-size:16px;line-height:1;font-variant-numeric:tabular-nums;padding:7px 2px 6px;font-weight:800}
+.float-stat strong{font-size:16px;align-self:end}
+.float-stat small{font-size:8px;font-weight:750;margin-top:3px;white-space:nowrap}
+.float-stat.free{background:#f8f6eb;color:#171c1e;border-color:#343b39}
+.float-stat.move,.order-button.move{background:#dcecff;color:#145499;border-color:#63a6df}
+.float-stat.attack,.order-button.attack{background:#ffe0e4;color:#a71732;border-color:#ee8395}
+.float-orders{position:absolute;z-index:4;right:max(var(--gutter),env(safe-area-inset-right));top:max(var(--gutter),env(safe-area-inset-top));bottom:max(var(--gutter),env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:9px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:3px;pointer-events:none}
+.float-orders:not(:empty){pointer-events:auto}
+.order-button{border-width:1.5px}
+.order-button svg{width:25px;height:25px;margin-right:4px;margin-top:3px}
+.order-index{position:absolute;top:-2px;right:-1px;min-width:20px;height:20px;padding:0 3px;display:grid;place-items:center;border-radius:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:10px;font-weight:850;line-height:1}
+.order-button.chosen{outline:2px solid var(--ink);outline-offset:1px}
+.map-order{pointer-events:none}
+.map-order:not([tabindex="-1"]) .order-hit,.map-order:not([tabindex="-1"]) .order-number{pointer-events:stroke;cursor:pointer}
+.map-order:not([tabindex="-1"]) .order-number{pointer-events:all}
+.order-hit{stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke;fill:none;pointer-events:none}
+.map-order.chosen .order-arrow{stroke-width:3.3;stroke-dasharray:none;opacity:1}
+.order-number-text{font-size:8px;font-weight:900;fill:#14282d;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.map-order:focus-visible .order-number circle{stroke:white;stroke-width:2}
+.selection-panel{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(360px,calc(100% - 128px));background:var(--surface);border-radius:15px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.selection-panel .selection{min-height:0;padding:10px;background:var(--surface)}
+.selection-panel .selection h3{font-size:14px}
+.selection-panel .selection .tiny{font-size:11px;margin:2px 0}
+.selection-panel .selection label{margin:4px 0}
+.selection-panel select{min-height:30px;font-size:12px;padding:3px 5px}
+.selection-panel .quantity{gap:4px;margin-top:4px}
+.selection-panel .quantity button{min-height:31px;padding:2px 8px}
+.selection-panel .quantity output{font-size:16px;min-width:25px}
+.selection-panel .subtle{font-size:11px;padding:4px 5px;min-height:29px}
+.game-toast{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 138px);padding:5px 9px;border-radius:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:11px;text-align:center;pointer-events:none;box-shadow:0 2px 8px #0003}
+.game-settings{background:var(--surface2);border-radius:11px;padding:12px;margin:12px 0}
+.game-settings p{font-size:13px;margin:4px 0}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.menu-grid button{font-size:13px;min-width:0;padding:7px}
+.menu-zoom{display:flex;align-items:center;gap:8px;margin:12px 0}
+.menu-zoom span{flex:1}
+.menu-zoom button{font-size:20px;min-width:42px}
+.leave-action{color:#fb7185;border-color:#9c4a58;background:transparent;width:100%}
+:root[data-theme=light] .leave-action{color:#a71732}
+.order-route{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px;border-radius:11px;border:1px solid var(--line)}
+.order-route.move{background:#dcecff;color:#145499}.order-route.attack{background:#ffe0e4;color:#a71732}
+#orderDialog .quantity{gap:7px;margin-top:8px}
+#orderDialog .quantity input{flex:1;min-width:0}
+#orderDialog .quantity output{min-width:38px}
+#rulesDialog h3{margin-top:14px}
+#rulesDialog .legend{display:grid;grid-template-columns:1fr;gap:6px;padding:8px 0}
+#rulesDialog .legend span{font-size:13px;white-space:normal;gap:7px}
+#rulesDialog .legend .legend-art{width:28px;height:28px;min-width:28px}
+#rulesDialog .unit-legend{padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.help-goal{font-size:14px;font-weight:750;padding:10px;background:var(--surface2);border-radius:10px;margin:10px 0}
+@media(max-width:420px){.game.screen{--float:43px;--gutter:7px}.float-left{gap:6px}.float-orders{gap:7px}.float-totals{gap:6px}.float-stat{padding:6px 1px 5px}.float-stat strong{font-size:15px}.float-stat small{font-size:7.5px}.float-button svg{width:22px;height:22px}.order-index{min-width:18px;height:18px;font-size:9px}.game-context{max-width:calc(100% - 117px);padding:4px 7px;gap:5px}.selection-panel{width:calc(100% - 112px)}.game-toast{max-width:calc(100% - 118px)}}
+@media(max-height:380px){.game.screen{--float:39px}.float-left,.float-totals{gap:4px}.float-left{padding-bottom:8px}.float-stat strong{font-size:14px}}
+
+.float-orders{bottom:auto;max-height:calc(100% - 2*var(--gutter) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.map-order .order-arrow{stroke-width:2.4;stroke-dasharray:none;opacity:1}
+.order-outline{stroke:#172b30;stroke-width:4.2;stroke-linecap:round;pointer-events:none;opacity:.8}

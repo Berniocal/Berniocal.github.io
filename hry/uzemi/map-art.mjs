@@ -107,7 +107,7 @@ export function mapLegend(container){
  for(const span of container.querySelectorAll('[data-map-art]')){
   if(span.querySelector('.legend-art'))continue;
   const icon=create('svg',{viewBox:'0 0 32 32','aria-hidden':'true',class:'legend-art'});
-  icon.append(sprite(span.dataset.mapArt,1,1,30));span.prepend(icon);
+  icon.innerHTML='<g stroke="#29383a" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round">'+symbols[span.dataset.mapArt]+'</g>';span.prepend(icon);
  }
 }
 // These are display-only batches. Incoming planned units never become new
