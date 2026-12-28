@@ -61,3 +61,6 @@ Dvě kruhová tlačítka vpravo dole: vlevo ✓ potvrzuje plán, vpravo ↶ vrac
 
 ### v17 – odvolání připravenosti
 Při hře na více zařízeních zůstává potvrzená zelená fajfka aktivní, dokud hostitel kolo nevyhodnotí. Druhým klepnutím hráč odvolá připravenost, zachová svůj plán i historii úprav a může znovu měnit rozkazy. Host potvrzuje změnu počítadla připravených; vypršení hostitelova limitu a poslední potvrzení mají přednost, nový tah nemění již odehrané kolo. Plány jsou stále soukromé. Host verze 17 podporuje i starší klienty s jednorázovým potvrzením; noví klienti připojení ke staršímu hostiteli odškrtnutí nenabízejí. Místní střídání hráčů a živý režim zůstávají beze změny.
+
+### v18 – střety přímo na mapě
+Osobní střety se nyní automaticky a svižně přehrají na celé mapě, s krátkým přiblížením, pohybem skutečných skupin v barvách hráčů, počty před a po boji a postupnou změnou vlastníka políčka. Běžné vlastní přesuny se nepřehrávají. Prázdná dobytá pole i ztráty zůstávají v přehledu. Po posledním střetu se přejde zpět na hru; lze pozastavit, procházet střety, zobrazit celou mapu, otevřít souhrn nebo přehrávání přeskočit. Dřívější kola zůstávají v nabídce Střety. Čas a vyhodnocení na hostiteli běží nezávisle.
