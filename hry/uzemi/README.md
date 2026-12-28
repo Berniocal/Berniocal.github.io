@@ -58,3 +58,6 @@ Lehký počítač je tréninkový soupeř: provede nejvýše jeden rozkaz z jedi
 
 ## Verze 16 – ovládání a nápověda
 Dvě kruhová tlačítka vpravo dole: vlevo ✓ potvrzuje plán, vpravo ↶ vrací poslední změnu aktuálního soukromého plánu. Po odevzdání a ukončení hry se nedá vracet; v reálném čase jsou obě skrytá, protože rozkazy se provedou ihned. Seznam rozkazů a výběr počtu vojáků mají samostatný prostor nad tlačítky; mapa zůstává posuvná i za okraje. Nápověda používá zvětšené původní obrázky budov, konkrétní účinky na produkci a obranu, příklady soubojů, popis ovládání a obou režimů, aktuální nastavení hry, cíle, týmy, obtížnosti a spojení. Mechanika a síťový protokol beze změny.
+
+### v17 – odvolání připravenosti
+Při hře na více zařízeních zůstává potvrzená zelená fajfka aktivní, dokud hostitel kolo nevyhodnotí. Druhým klepnutím hráč odvolá připravenost, zachová svůj plán i historii úprav a může znovu měnit rozkazy. Host potvrzuje změnu počítadla připravených; vypršení hostitelova limitu a poslední potvrzení mají přednost, nový tah nemění již odehrané kolo. Plány jsou stále soukromé. Host verze 17 podporuje i starší klienty s jednorázovým potvrzením; noví klienti připojení ke staršímu hostiteli odškrtnutí nenabízejí. Místní střídání hráčů a živý režim zůstávají beze změny.
