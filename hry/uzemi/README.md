@@ -67,3 +67,6 @@ Osobní střety se nyní automaticky a svižně přehrají na celé mapě, s kr�
 
 ### v19 – ochrana času na tah a skutečné posádky
 U časovaných kol automatická ukázka skončí na hranici střetu nejpozději přibližně po třetině času na tah (max. 10 sekund); plný přehled zůstává v nabídce Střety. Ruční přehrávání lze pozastavit nebo přeskakovat. Odpočet hostitele se nemění. Kolové hlášení navíc zachovává skutečný počet vojáků zůstávajících na výchozím poli po odchodech a vlastních posilách před bojem. Starší hlášení a reálný čas bez doloženého počtu ukazují neznámou posádku, ne smyšlený počet. Výsledky boje beze změny.
+
+### v20 – odpojení hráče a ovládání
+Vypadlý připojený hráč je vyřazen, jeho jednotky, rozkazy a základna odstraněny, území zůstane neutrální. Ostatní hráči pokračují se svým plánem a původním časem; zbývá-li jediná strana, hra skončí. Neodpovídající spojení se rozpozná i bez uzavření datového kanálu (běžně po 15 s), nepotvrzená počáteční mapa po 18 s. Zakladatel zůstává jediným rozhodčím i pro QR bez internetu; jeho výpadek ukončí rozehraný zápas bez vítěze, nečeká se donekonečna. Nové síťové hry zakládejte na v20 na všech zařízeních. Výběr jednotek začíná maximálním dostupným počtem; rychlé mačkání tlačítek nevyvolá dvojklepové zvětšení. Šipku rozkazu lze upravit jen klepnutím na očíslované kolečko nebo v pravém seznamu.
