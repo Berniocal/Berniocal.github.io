@@ -110,7 +110,7 @@ export function resolve(s,byPlayer={}){
   const departed=cp(s),inbound={};
   // All departures first; units are available at their destination only after combat.
   for(const p of s.players)for(const o of byPlayer[p.id]||[]){departed.cells[o.from].troops-=o.n;(inbound[o.to]??=[]).push({...o,p:p.id})}
-  const {state:next,reports}=resolveInbound(departed,inbound);
+  const {state:next,reports}=resolveInbound(departed,inbound,{recordOriginGarrisons:true});
   const played=next.round;
   if(!baseGoal(next)&&played>=next.settings.rounds)next.finished=true;
   if(!next.finished){
@@ -121,11 +121,14 @@ export function resolve(s,byPlayer={}){
 }
 // Resolve already-departed groups together against the current garrison.
 // No recruitment or time advancement: both modes reuse the same combat.
-export function resolveInbound(s,inbound,{patrol=true,returning=[]}={}){
+export function resolveInbound(s,inbound,{patrol=true,returning=[],recordOriginGarrisons=false}={}){
   const next=cp(s),reports=s.players.map(playerRep),retreat=[...returning];
   for(const [id,arr] of Object.entries(inbound))for(const o of arr)if(s.cells[id].owner===o.p)next.cells[id].troops+=o.n;
   // Neutral patrols follow a fixed route before combat, if both cells remain neutral.
   if(patrol)for(const pt of next.patrols){if(!pt.alive)continue;const a=pt.path[pt.at],j=(pt.at+1)%pt.path.length,b=pt.path[j];if(next.cells[a].owner!==-1||next.cells[a].troops<=0){pt.alive=false;continue}if(next.cells[b].owner===-1&&neighbors(s,a).includes(b)){next.cells[a].troops--;next.cells[b].troops++;pt.at=j}}
+  // Snapshot after all departures and friendly arrivals, before any battle.
+  // Only disclose counts at origins already included in the personal report.
+  const originSnapshot=recordOriginGarrisons?Object.fromEntries(Object.values(next.cells).map(c=>[c.id,c.troops])):null;
   for(const id of Object.keys(inbound).sort()){
     const c=next.cells[id],owner=s.cells[id].owner,attacks=inbound[id].filter(o=>o.p!==owner);
     if(!attacks.length)continue;
@@ -169,6 +172,7 @@ export function resolveInbound(s,inbound,{patrol=true,returning=[]}={}){
       return {key:side.key,n:side.n,left:side.n-side.loss,origins:[...origins.values()]};
     });
     const event={id,owner,type:s.cells[id].type,def,defLeft:sides[0].survivors[0].n,defense:base,groups:attackGroups,captor,ownerAfter:c.owner,troopsAfter:c.troops,typeAfter:c.type};
+    if(originSnapshot)event.originGarrisons=Object.fromEntries(attackGroups.flatMap(g=>g.origins.map(o=>[o.from,originSnapshot[o.from]])));
     const involved=new Set([owner,...attacks.map(a=>a.p)]);for(const p of involved)if(p>=0)reports[p].battles.push(event);
   }
   // Survivors return to origin if held. If captured, retreat to a surviving adjacent

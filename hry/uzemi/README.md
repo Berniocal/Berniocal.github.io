@@ -64,3 +64,6 @@ Při hře na více zařízeních zůstává potvrzená zelená fajfka aktivní, 
 
 ### v18 – střety přímo na mapě
 Osobní střety se nyní automaticky a svižně přehrají na celé mapě, s krátkým přiblížením, pohybem skutečných skupin v barvách hráčů, počty před a po boji a postupnou změnou vlastníka políčka. Běžné vlastní přesuny se nepřehrávají. Prázdná dobytá pole i ztráty zůstávají v přehledu. Po posledním střetu se přejde zpět na hru; lze pozastavit, procházet střety, zobrazit celou mapu, otevřít souhrn nebo přehrávání přeskočit. Dřívější kola zůstávají v nabídce Střety. Čas a vyhodnocení na hostiteli běží nezávisle.
+
+### v19 – ochrana času na tah a skutečné posádky
+U časovaných kol automatická ukázka skončí na hranici střetu nejpozději přibližně po třetině času na tah (max. 10 sekund); plný přehled zůstává v nabídce Střety. Ruční přehrávání lze pozastavit nebo přeskakovat. Odpočet hostitele se nemění. Kolové hlášení navíc zachovává skutečný počet vojáků zůstávajících na výchozím poli po odchodech a vlastních posilách před bojem. Starší hlášení a reálný čas bez doloženého počtu ukazují neznámou posádku, ne smyšlený počet. Výsledky boje beze změny.
