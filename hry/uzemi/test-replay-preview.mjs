@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {generateMap,resolve} from './engine.mjs';
+import {previewBudget,replayTiming,replayCells} from './replay-map-v19.mjs';
+const state=generateMap([{name:'A',kind:'human'},{name:'B',kind:'human'},{name:'C',kind:'human'}],{size:5,rounds:12,map:'open',limit:30});
+state.patrols=[];state.walls=[];state.tunnels=[];
+for(const c of Object.values(state.cells))if(c.base===null)Object.assign(c,{type:'plain',troops:0,owner:-1});
+Object.assign(state.cells['0,0'],{owner:0,troops:10,type:'barracks'});
+Object.assign(state.cells['1,0'],{owner:1,troops:5});
+Object.assign(state.cells['-1,0'],{owner:0,troops:2});
+const {state:after,reports}=resolve(state,{0:[{from:'0,0',to:'1,0',n:7},{from:'-1,0',to:'0,0',n:2}]});
+const ev=reports[0].battles[0];
+assert.equal(ev.originGarrisons['0,0'],5);assert.equal(after.cells['0,0'].troops,6);assert.equal(ev.troopsAfter,2);assert.equal(reports[2].battles.length,0);
+for(const phase of [0,1])assert.equal(replayCells(after,[ev],0,phase).get('0,0').troops,5);
+const old={...ev};delete old.originGarrisons;
+assert.equal(replayCells(after,[old],0,0).get('0,0').troops,null);
+assert.equal(previewBudget(30),10000);assert.equal(previewBudget(60),10000);assert.equal(previewBudget(0),Infinity);
+assert(replayTiming(42).reduce((a,b)=>a+b,0)*42>previewBudget(30));
+console.log('PASS exact pre-combat origin counts, reinforcements, recruitment, legacy unknown counts and bounded preview budget.');
