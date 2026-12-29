@@ -9,12 +9,12 @@
 <div class="join-row"><input id="joinCode" inputmode="numeric" maxlength="5" placeholder="00000" aria-label="Kód místnosti"><button id="joinOnline" class="large">Připojit se</button></div>
 <button id="joinQR" class="large secondary qr-entry"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4m-7 4v-3m4 3h3v-2"/></svg>Naskenovat QR kód</button>
 <button id="newLocal" class="large secondary">Hrát na tomto zařízení</button>
-<p id="restoreNotice" class="error" role="status" hidden></p><p class="tiny">2–12 hráčů • Wi-Fi • Počítačoví soupeři • PWA</p>
+<p id="restoreNotice" class="error" role="status" hidden></p><p class="tiny">2–12 hráčů • Wi-Fi • Počítačoví soupeři • PWA<br>Verze 22 · <a href="./aktualizace.html">Aktualizovat aplikaci</a></p>
 </section>
 <section id="lobby" class="screen lobby" hidden>
 <div class="screen-head"><div><span class="eyebrow" id="lobbyKind">MÍSTNOST</span><h2 id="lobbyTitle">Příprava hry</h2></div><button id="backHome">Zpět</button></div>
 <div id="lobbyGoal" class="tiny"></div><div id="codeBox" class="room-code" hidden><span>KÓD MÍSTNOSTI</span><strong id="roomCode">00000</strong><button id="copyCode">Kopírovat</button><button id="offerQR">QR bez internetu</button></div>
-<p id="networkStatus" role="status" class="tiny"></p><button id="guestQR" class="secondary large" hidden>Naskenovat QR kód místo připojení kódem</button>
+<p id="networkStatus" role="status" class="tiny"></p><p class="tiny">Tvoje verze: 22</p><button id="guestQR" class="secondary large" hidden>Naskenovat QR kód místo připojení kódem</button>
 <div id="playersList" class="roster"></div>
 <div id="hostSettings">
 <div class="row"><button id="addBot">+ Počítač</button><button id="addHuman">+ Hráč</button></div>
@@ -94,4 +94,4 @@
 <p><strong>Počítač:</strong> lehký dává nejvýše jeden rozkaz ob kolo (v reálném čase jednou za 24 sekund), zpočátku dobývá jen neutrální území. Na hráče neútočí před 5. kolem nebo prvními 90 s; na základnu až od 9. kola nebo po 180 s. Střední plánuje více rozkazů a společné útoky; těžký si navíc ponechává část jednotek na obranu ohrožených políček. Všichni mají stejné posily.</p><p id="legacyEasyProduction" hidden>V této starší hře hostitele (v14) má lehký počítač ještě původní sníženou produkci v základně.</p>
 <p><strong>Spojení:</strong> místní hra na jednom zařízení nebo více zařízení ve stejné síti. Pětimístný kód potřebuje internet při spojování; QR nabídka a odpověď umožňují spojení i bez internetu. Při krátkém výpadku má hráč čas na návrat; v nabídce ☰ lze hru opustit výslovně. Pokud odejde zakladatel, řízení převezme další připojený hráč. Při hře v týmu připojení k základně určuje dostupnost rasových schopností.</p></section>
 <button data-close="rulesDialog" class="primary large">Rozumím</button></dialog>
-<script src="../piskvorky/vendor/peerjs-1.5.5.min.js" defer></script><script src="../piskvorky/vendor/jsqr.js" defer></script><script type="module" src="app-v22.mjs?v=22"></script></body></html>
+<script src="../piskvorky/vendor/peerjs-1.5.5.min.js" defer></script><script src="../piskvorky/vendor/jsqr.js" defer></script><script type="module" src="app-v22-refresh.mjs?v=22.1"></script></body></html>
