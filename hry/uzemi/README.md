@@ -93,3 +93,5 @@ Při výslovném odchodu zakladatele se řízení předá dalšímu dostupnému 
 ### Aktualizace verze 22 (22.1)
 
 Při staré cache použijte [přímý aktualizační vstup](https://bernio.cz/hry/uzemi/aktualizace.html), jehož cesta ve starých workerech nebyla cachovaná. Na všech zařízeních otevřete nový vstup a znovu založte místnost / připojte hráče. Lobby ukazuje verze a při nesouladu jména hráčů. Protokol, pravidla a uložená data zůstávají v22. Nový worker při otevření nebo ručním obnovení načítá HTML ze sítě, s offline fallbackem, a neobnovuje aktivní hru automaticky. Při každé další aktualizaci udržujte aktualizace.html totožný s index.html a verzujte nové moduly.
+
+Výchozí volby nové stránky: Na kola, Dobytí základen, Bez limitu času na kolo. Ostatní režimy lze zvolit ručně.
