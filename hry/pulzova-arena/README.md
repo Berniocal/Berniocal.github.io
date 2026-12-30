@@ -1,0 +1,8 @@
+# Pulzová aréna | Bernio
+Původní česká arkádová hra shora se stylizovanými roboty, vlastními mapami a grafikou. Žádné původní prvky jiných komerčních her. Dva týmy velikosti 2–4 (celkem 4–8 robotů), libovolný počet lidských hráčů od 1, volná místa doplní počítač. Tři roboti, tři mapy, tři obtížnosti, 1–3 minuty, režimy souboj (12 bodů) nebo kontrola zóny (25 bodů). Žádné mikrotransakce. Telefon: dva joysticky, speciál. PC: WASD/šipky, myš a mezerník. Základní pomoc v aplikaci.
+
+## Připojení
+Host drží autoritativní simulaci 30 Hz; host posílá snímky ~10 Hz, klient posílá pouze ovládání. Pětimístný kód využívá internet jen ke spárování pomocí veřejné signalizace PeerJS, samotný přenos je přímo na místní síti. Bez internetu dvojice QR pro každého hráče po načtení PWA. Všechny roboty řídí host, odpojeného dočasně zastoupí bot. Při opětovném připojení stejným kódem a stejným identifikátorem sedadla se přebírá vlastní robot. Zakladatel musí zůstat připojený; pokud ukončí hru, zápas končí. Přímý QR bez internetu je dostupný v lobby, při přerušení aktivního offline spoje není automatická obnova zaručena. Hra bez hosta funguje lokálně proti botům. Žádné sdílení dat s aplikacemi Území a Secret Hitler (vlastní PWA, namespace, QR prefix).
+
+## Test
+`node test-engine.mjs` – simulace, zdi, vstupy, skóre, zóna, náhradní boti, časování, znovuobnovení. Grafika přes canvas, žádné externí herní soubory. Používají se pouze sdílené knihovny PeerJS, jsQR, fflate a qrcode ze stávajících Piškvorek.
