@@ -6,3 +6,6 @@ Host drží autoritativní simulaci 30 Hz; host posílá snímky ~10 Hz, klient 
 
 ## Test
 `node test-engine.mjs` – simulace, zdi, vstupy, skóre, zóna, náhradní boti, časování, znovuobnovení. Grafika přes canvas, žádné externí herní soubory. Používají se pouze sdílené knihovny PeerJS, jsQR, fflate a qrcode ze stávajících Piškvorek.
+
+## Grafický styl v2
+Vektorové ilustrace arén s tematickými povrchy, reliéfními překážkami, rozlišitelnými roboty, portréty v nabídce a animovanými pulzy. Statické pozadí každé mapy a šest barevných robotických spritů se vykreslí jednou do lokálního canvasu a znovu používají. Vizuální úpravy nemění fyziku, rozměry překážek, rychlosti, skóre ani síťový protokol. Vše funguje i bez externích grafických souborů.
