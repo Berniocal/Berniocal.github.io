@@ -5,3 +5,6 @@ Pětimístný kód používá veřejnou signalizaci PeerJS, samotná hra použí
 ## Pravidla a licence
 Originál: [Secret Hitler](https://www.secrethitler.com/), Mike Boxleiter, Tommy Maranges, Max Temkin, Mac Schubert. [Oficiální pravidla](https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf). Tato adaptace používá vlastní české parafráze, grafiku a implementaci, nikoli originální obrázky. 
 Tato adresářová adaptace je zveřejněna pod [Creative Commons Attribution–NonCommercial–ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/). Není určena k prodeji, komerčnímu využití ani distribuci v obchodech s aplikacemi. Sdílené knihovny PeerJS, jsQR, fflate a QR generator mají vlastní licence v `../piskvorky/vendor`. 
+
+## Tisková sada A4
+Tlačítko Export do PDF (A4) na úvodní obrazovce a v pravidlech stáhne kompletní českou nekomerční tiskovou sadu: 12 stran A4 (vyber jednu ze tří desek dle počtu hráčů, poslední arch je volitelná šablona obálek), všech 17 zákonů, 10 rolí, 10 členství, 20 hlasovacích karet, žeton a obě funkce. Tisk 100 % na neprůsvitný papír. Vlastní vektorové rozložení, stejná licence CC BY-NC-SA 4.0. PDF se po prvním načtení hry ukládá i do offline cache. Reprodukce: `python build-print.py` (ReportLab + DejaVu Sans).
