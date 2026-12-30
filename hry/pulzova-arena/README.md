@@ -9,3 +9,6 @@ Host drží autoritativní simulaci 30 Hz; host posílá snímky ~10 Hz, klient 
 
 ## Grafický styl v2
 Vektorové ilustrace arén s tematickými povrchy, reliéfními překážkami, rozlišitelnými roboty, portréty v nabídce a animovanými pulzy. Statické pozadí každé mapy a šest barevných robotických spritů se vykreslí jednou do lokálního canvasu a znovu používají. Vizuální úpravy nemění fyziku, rozměry překážek, rychlosti, skóre ani síťový protokol. Vše funguje i bez externích grafických souborů.
+
+## Mobilní míření v3
+Pravý ovladač: klepnutí vypustí jeden pulz k nejbližšímu soupeři, držení a tažení ukáže směr/dosah a vystřelí až při uvolnění. Návrat prstu do počátečního středu po tažení zruší výstřel; zrušený dotyk nebo ztráta okna také nestřílí. Pohyb levým palcem zůstává nezávislý. Počítač a ovládání myší zachovávají původní chování. Host v3 jednorázový příkaz zachytí i mezi dvěma simulačními tiky a ověří munici a prodlevu; změna je zpětně slučitelná s dosavadními průběžnými vstupy. Pro spolehlivou novou obsluhu obnovit aplikaci na všech telefonech. Testy: `node test-engine-v3.mjs`.
