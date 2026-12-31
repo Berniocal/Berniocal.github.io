@@ -16,3 +16,7 @@ Pravý ovladač: klepnutí vypustí jeden pulz k nejbližšímu soupeři, držen
 
 ## Pohyb, ruční míření a šikmý pohled v4
 Levý joystick začíná pod palcem v levé polovině arény a jeho střed se průběžně posouvá, když palec vyjede mimo dosah. Dotyk je zachycen po celou dobu, pohyb a míření jsou nezávislé. Pravý ovladač vyžaduje skutečné ruční tažení; klepnutí bez zamíření ani přidržení nevystřelí, po návratu do středu se útok zruší. Při uvolnění se odešle jediný útok. Zorný úhel má zploštěnou zem a vzpřímené roboty, směry míření a pohybu se převádějí mezi obrazovkou a světem. Travnatá místa dávají 15 % pohybový bonus. Jiskra: laser/výpad, Kovák: energetická raketa/štít, Spektrum: energetická čepel/kruhová vlna. Herní logiku rozhoduje host. Pro společnou hru obnovit na všech zařízeních v4; starší a nové klienty nelze míchat.
+
+
+## Přehledná kamera a útoky klepnutím v5
+Oddálený šikmý pohled ukazuje na výšku širší část mapy a na šířku téměř celou mapu; figurky jsou menší a jejich kolizní rozměry zůstávají stejné. Levý pohyblivý joystick z v4 zůstává. Krátké klepnutí provede jeden ruční útok. Podržení ukáže skutečnou dráhu střely nebo sektor čepele, tažením lze domířit a uvolněním se provede stejný útok. Směr volí klepnutí do pravé části mapy nebo na okraj červeného ovladače; jeho střed používá směr postavy. Po zamíření lze návratem do středu výstřel zrušit. Žádné automatické cílení ani opakovaná střelba při držení. Herní fyzika a síťový protokol v4 jsou zachovány.
