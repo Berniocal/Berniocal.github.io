@@ -59,3 +59,6 @@ Devět mechanických logických okruhů nahrazeno 90 ověřenými položkami o p
 
 ## Verze 15 – 300 okruhů, pestřejší všeobecný přehled
 Nových 50 okruhů a náhrady stereotypních karet. Rozmanitější české a světové dějiny, vědecké objevy a základy ZŠ/SŠ, společenské znalosti z různých témat, krátké smysluplné slovní hádanky. Vlastní formulace; per-položkové odkazy na odborné zdroje, u některých tematický zdroj. Inspirace: [ČT edu](https://edu.ceskatelevize.cz/hra/hra-dejepic), [Vesmír](https://edu.ceskatelevize.cz/video/6173-kviz-vesmir), [Umíme to – dějepis](https://www.umimefakta.cz/dejepis-tema-5-trida).
+
+## Verze 16
+Krátká heslovitá řešení; 10 řadicích karet s jedinečným pořadím 1–10 (prezidenti, události, olympiády, filmy, knihy, skladatelé, hory, populace, planety, česká města). Vyvážené otevřené místo triviálních ano/ne. 300 okruhů zůstává. Historické karty a dlouhé definice zkráceny. Na řadicích kartách symbol ? místo čísla žetonu.
