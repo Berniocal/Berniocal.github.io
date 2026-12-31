@@ -6,6 +6,6 @@ self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);u.search='';u.hash='';
  if(e.request.method!=='GET'||!paths.has(u.href))return;
- if(e.request.mode==='navigate'&&!u.pathname.endsWith('.pdf')){e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:'no-store',signal:AbortSignal.timeout(3000)});if(r.ok)return r}catch{}return (await caches.match(new URL('index.html',base).href))||Response.error()})());return;}
+ if(e.request.mode==='navigate'&&!u.pathname.endsWith('.pdf')){e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:'no-store',signal:AbortSignal.timeout(3000)});if(r.ok)return r}catch{}return (await (await caches.open(KEY)).match(new URL('index.html',base).href))||Response.error()})());return;}
  e.respondWith(caches.open(KEY).then(c=>c.match(u.href)).then(r=>r||fetch(e.request)));
 });
