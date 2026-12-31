@@ -20,3 +20,7 @@ Levý joystick začíná pod palcem v levé polovině arény a jeho střed se pr
 
 ## Přehledná kamera a útoky klepnutím v5
 Oddálený šikmý pohled ukazuje na výšku širší část mapy a na šířku téměř celou mapu; figurky jsou menší a jejich kolizní rozměry zůstávají stejné. Levý pohyblivý joystick z v4 zůstává. Krátké klepnutí provede jeden ruční útok. Podržení ukáže skutečnou dráhu střely nebo sektor čepele, tažením lze domířit a uvolněním se provede stejný útok. Směr volí klepnutí do pravé části mapy nebo na okraj červeného ovladače; jeho střed používá směr postavy. Po zamíření lze návratem do středu výstřel zrušit. Žádné automatické cílení ani opakovaná střelba při držení. Herní fyzika a síťový protokol v4 jsou zachovány.
+
+
+## Rychlé útoky ve směru pohybu v6
+Na mobilu krátké klepnutí nezaměřuje místo dotyku ani soupeře. Vystřelí ve směru aktuálního pohybu, v klidu podle natočení postavy. Podržení přibližně 160 ms nebo záměrné tažení zobrazí skutečnou trajektorii či sektor a umožní ruční zamíření a jednorázový útok při uvolnění. Zpět do středu u směrového ovladače zruší domířený útok. Postava a její vybavení se vykreslují podle skutečného plynulého úhlu, nikoli výběrem z osmi pevných směrů. Ovládání myší, kamera, herní fyzika, volby postavy a síťový protokol v4 jsou beze změny.
