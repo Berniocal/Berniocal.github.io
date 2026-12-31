@@ -43,3 +43,10 @@ Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem do
 
 ## Společenský kvíz, nikoli dril (25. 12. 2026)
 - Nepoužívat úlohy typu „Stojíš čelem na západ, otočíš se dvakrát vlevo…“, pohybové instrukce, školní početní úlohy ani opakování mechanických vzorů. Nahradit je přirozenými otázkami ze všeobecného přehledu, české kultury, jídla, sportu a světa. Skutečné hádanky a smysluplné slovní hry mohou zůstat.
+
+## Pestrost školních a společenských znalostí (31. 12. 2026)
+- Kvíz má 300 tematických okruhů, celkem 3 000 samostatných žetonů. Vedle všeobecného přehledu zařazovat přirozeně pokládané otázky ze základní a střední školy (nikoli výpočtové drily), objevů a praktického života.
+- Věda nemá být převážně o Nobelových cenách a letopočtech. Střídat známé objevy, fyziku, chemii, biologii, lidské tělo, techniku i příklady z praxe; vynechávat repetitivní záležitosti a přehnaně odborné detaily.
+- Historie nemá být opakovaným hádáním roku založení společností či narození osobností. Střídat české a světové dějiny, významné osobnosti, pojmy, události a souvislosti známé ze ZŠ/SŠ. Přiměřeně rozšířit i další témata (neopakovat jen letopočty, původ nebo ano/ne podle jediné podmínky).
+- Inspiraci čerpat ze školních a veřejných kvízů (ČT edu, Umíme to, další veřejné soutěže); formulovat vlastní otázky, nikoli kopírovat ty cizí. Zdroj odpovědi pokud možno konkrétní; rozlišit přímé ověření údaje a tematický referenční zdroj. Neuvádět neprovedené nezávislé ověření.
+- Zachovat existující identifikátory nahrazovaných karet, historické zobrazení rozehraného/zodpovězeného kola, skóre a evidenci zobrazených okruhů. Nové okruhy připojit, neomezit dostupnost stávajících tematických výběrů.

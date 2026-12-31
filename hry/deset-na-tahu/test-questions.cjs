@@ -102,3 +102,24 @@ for(let i=0;i<v14.length;i++){
 }
 assert(!v14.some(c=>/Kam se díváš|Kde skončíš vůči startu|Čtou se tato slova stejně i odzadu/i.test(c.question)));
 console.log('90 new sourced items, 9 mechanical rounds removed, 241 unchanged; '+v14.filter(c=>c.mode==='yesno').length+' yes/no cards.');
+
+// Release 15: 50 appended cards and independently scored replacements; older cards preserved.
+const pre15=JSON.parse(JSON.stringify(v14));
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-variety.js','utf8'),ctx);
+const v15=ctx.window.QUIZ_CARDS, old15=ctx.window.QUIZ_LEGACY_V14;
+assert.equal(v15.length,300);
+assert.equal(v15.flatMap(c=>c.items).length,3000);
+assert.equal(Object.keys(old15).length,67);
+assert.equal(new Set(v15.map(c=>c.id)).size,300);
+assert.deepEqual(JSON.stringify(v15.slice(0,250).map(c=>c.id)),JSON.stringify(pre15.map(c=>c.id)));
+for(let i=0;i<250;i++){
+ if(old15[i]){assert.equal(JSON.stringify(old15[i]),JSON.stringify(pre15[i]));assert.equal(v15[i].category,pre15[i].category);}
+ else assert.equal(JSON.stringify(v15[i]),JSON.stringify(pre15[i]));
+}
+for(const c of v15){assert.equal(c.items.length,10,c.id);assert.equal(new Set(c.items.map(i=>i.clue.toLocaleLowerCase('cs'))).size,10,c.id);assert.ok(['oral','yesno'].includes(c.mode),c.id);if(c.mode==='yesno'){assert.equal(c.kind,'Ano/ne');const n=c.items.filter(x=>x.correct).length;assert.ok(n>=2&&n<=8,c.id);for(const x of c.items)assert.equal(x.correct,x.answer.startsWith('Ano'));}assert.ok(!/ze? dvojice|čeledi|správně přiřazen|kam se díváš|procent|kolik (korun|minut)\b/i.test(c.question),c.question);}
+for(const c of [...Object.keys(old15).map(i=>v15[i]),...v15.slice(250)])assert.ok(c.items.every(x=>typeof x.source==='string'&&x.source.startsWith('https://')),c.id);
+assert.equal(v15.filter(c=>c.category==='Historie').length,25);
+assert.equal(v15.filter(c=>c.category==='Věda').length,25);
+assert.equal(v15.filter(c=>c.category==='Věda'&&c.question.includes('Nobel')).length,0);
+assert.ok(v15.filter(c=>c.category==='Historie').every(c=>!c.question.includes('firmy')&&!c.question.includes('narodila')));
+console.log('Release 15: 300 cards, 3,000 items, 67 replacements, 50 additions, stable IDs, no comparison pairs, source links and correct yes/no structure.');
