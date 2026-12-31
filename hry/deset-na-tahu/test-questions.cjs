@@ -123,3 +123,15 @@ assert.equal(v15.filter(c=>c.category==='Věda').length,25);
 assert.equal(v15.filter(c=>c.category==='Věda'&&c.question.includes('Nobel')).length,0);
 assert.ok(v15.filter(c=>c.category==='Historie').every(c=>!c.question.includes('firmy')&&!c.question.includes('narodila')));
 console.log('Release 15: 300 cards, 3,000 items, 67 replacements, 50 additions, stable IDs, no comparison pairs, source links and correct yes/no structure.');
+const pre16=JSON.parse(JSON.stringify(v15));
+require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-challenge.js','utf8'),ctx);
+const v16=ctx.window.QUIZ_CARDS, old16=ctx.window.QUIZ_LEGACY_V15;
+assert.equal(v16.length,300);
+assert.equal(v16.flatMap(c=>c.items).length,3000);
+assert.deepEqual(JSON.stringify(v16.map(c=>c.id)),JSON.stringify(pre16.map(c=>c.id)));
+for(let i=0;i<300;i++){if(old16[i]){assert.equal(JSON.stringify(old16[i]),JSON.stringify(pre16[i]));assert.equal(v16[i].category,pre16[i].category);}else assert.equal(JSON.stringify(v16[i]),JSON.stringify(pre16[i]));}
+const ranked=v16.filter(c=>c.kind==='Řazení');assert.equal(ranked.length,10);
+for(const c of ranked){assert.equal(c.mode,'oral');assert.deepEqual(Array.from(c.items,x=>x.rank).sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,9,10]);let sorted=Array.from(c.items).sort((a,b)=>a.rankValue-b.rankValue);for(let n=0;n<10;n++){assert.equal(sorted[n].rank,n+1);assert.ok(sorted[n].answer.startsWith((n+1)+'.'));assert.ok(!sorted[n].correct);}}
+assert.equal(v16[249].items.find(x=>x.clue==='Tomáš Garrigue Masaryk').rank,1);assert.equal(v16[249].items.find(x=>x.clue==='Petr Pavel').rank,10);
+for(let i of [55,149,191,250])assert.ok(v16[i].items.every(x=>x.answer.length<45));
+console.log('PASS V16 rank & short answers, 300 cards');
