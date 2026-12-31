@@ -12,3 +12,7 @@ Vektorové ilustrace arén s tematickými povrchy, reliéfními překážkami, r
 
 ## Mobilní míření v3
 Pravý ovladač: klepnutí vypustí jeden pulz k nejbližšímu soupeři, držení a tažení ukáže směr/dosah a vystřelí až při uvolnění. Návrat prstu do počátečního středu po tažení zruší výstřel; zrušený dotyk nebo ztráta okna také nestřílí. Pohyb levým palcem zůstává nezávislý. Počítač a ovládání myší zachovávají původní chování. Host v3 jednorázový příkaz zachytí i mezi dvěma simulačními tiky a ověří munici a prodlevu; změna je zpětně slučitelná s dosavadními průběžnými vstupy. Pro spolehlivou novou obsluhu obnovit aplikaci na všech telefonech. Testy: `node test-engine-v3.mjs`.
+
+
+## Pohyb, ruční míření a šikmý pohled v4
+Levý joystick začíná pod palcem v levé polovině arény a jeho střed se průběžně posouvá, když palec vyjede mimo dosah. Dotyk je zachycen po celou dobu, pohyb a míření jsou nezávislé. Pravý ovladač vyžaduje skutečné ruční tažení; klepnutí bez zamíření ani přidržení nevystřelí, po návratu do středu se útok zruší. Při uvolnění se odešle jediný útok. Zorný úhel má zploštěnou zem a vzpřímené roboty, směry míření a pohybu se převádějí mezi obrazovkou a světem. Travnatá místa dávají 15 % pohybový bonus. Jiskra: laser/výpad, Kovák: energetická raketa/štít, Spektrum: energetická čepel/kruhová vlna. Herní logiku rozhoduje host. Pro společnou hru obnovit na všech zařízeních v4; starší a nové klienty nelze míchat.
