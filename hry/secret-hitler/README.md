@@ -11,3 +11,6 @@ Tlačítko Export do PDF (A4) na úvodní obrazovce a v pravidlech stáhne kompl
 
 ## Vizuální verze 4
 Digitální desky s vlastní geometrickou ornamentikou v modré a červené, světlými políčky a výraznými závěrečnými poli. Ikony prezidentských pravomocí, karty zákonů, tajné role a kontrastní hlasovací karty. Hra i spojení mají nezměněná pravidla a protokol; tisková sada v2 zůstává dostupná.
+
+## Tisková sada v3
+Barevná retro varianta v devíti stranách A4, souvislé herní desky s poli přesně 58 × 39 mm, ornamentální rámy a barevné zákony/role, kontrastní ANO a NE. Původní úsporná v2 zůstává na své URL. Vizuální inspirace: [oficiální Print & Play](https://www.secrethitler.com/assets/Secret_Hitler_Print_and_Play.pdf). Originální vektorové kresby a český text; stejná nekomerční licence. Generátor: python build-print-v3.py.
