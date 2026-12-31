@@ -8,3 +8,6 @@ Tato adresářová adaptace je zveřejněna pod [Creative Commons Attribution–
 
 ## Tisková sada A4
 Tlačítko Export do PDF (A4) na úvodní obrazovce a v pravidlech stáhne kompletní českou nekomerční tiskovou sadu: 9 stran A4 (obě desky jsou univerzální, fašistické pravomoci podle tabulky; poslední arch je volitelná šablona obálek), všech 17 zákonů, 10 rolí a 10 menších členství na společném archu, 20 hlasovacích karet, žeton a obě funkce. Tisk 100 % na neprůsvitný papír. Vlastní vektorové rozložení, stejná licence CC BY-NC-SA 4.0. PDF se po prvním načtení hry ukládá i do offline cache. Reprodukce: `python build-print.py` (ReportLab + DejaVu Sans), poté zkopíruj nový PDF i do původního názvu pro starší odkazy.
+
+## Vizuální verze 4
+Digitální desky s vlastní geometrickou ornamentikou v modré a červené, světlými políčky a výraznými závěrečnými poli. Ikony prezidentských pravomocí, karty zákonů, tajné role a kontrastní hlasovací karty. Hra i spojení mají nezměněná pravidla a protokol; tisková sada v2 zůstává dostupná.
