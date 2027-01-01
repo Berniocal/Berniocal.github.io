@@ -71,3 +71,6 @@ Krátká heslovitá řešení; 10 řadicích karet s jedinečným pořadím 1–
 - Hodnotí se podle lokálního seznamu odpovědí: normalizace zápisu, některé běžné alternativní názvy, příjmení u otázek na osoby, ano/ne, pořadí, české číslovky a letopočty včetně výslovně povolené odchylky. Podobné nebo nejisté odpovědi je vhodné zkontrolovat; nezapočítávají se automaticky. Tato verze nemění databázi otázek ani pravidla bodování.
 - API: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition. Test: `node test-voice.cjs` (3 026 kontrol), `node test-questions.cjs`. Interakce a PWA ověřeny v simulovaném mobilním prohlížeči s testovacím rozpoznávačem; skutečný mikrofon a dostupnost české služby se liší podle prohlížeče.
 
+## Verze 18 – stručné vyhodnocení hlasové odpovědi
+
+Po rozpoznání zůstává jen editovatelné pole „Tvoje odpověď“ s krátkým výsledkem, „Správná odpověď“ a tlačítka „Potvrdit“ / „Vyhodnotit ručně“. Nejistý přepis lze opravit nebo ručně posoudit; při ručním hodnocení zůstávají obě odpovědi viditelné. Během poslechu, prvního povolení mikrofonu nebo při chybě zůstávají potřebné ovládací prvky. Odkrytí krátkým klepnutím beze změny.
