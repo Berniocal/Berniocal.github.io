@@ -1,5 +1,5 @@
 /* One complete, versioned offline bundle. Never touch other Bernio apps. */
-const VERSION=19, PREFIX='bernio-deset-na-tahu-', CACHE=PREFIX+'v'+VERSION, BASE=new URL('./',self.location.href);
+const VERSION=20, PREFIX='bernio-deset-na-tahu-', CACHE=PREFIX+'v'+VERSION, BASE=new URL('./',self.location.href);
 const versioned=p=>{const u=new URL(p,BASE);u.searchParams.set('v',VERSION);return u.href;};
 const INDEX=versioned('index.html');
 const FILES=['index.html','flags.js','cards.js','flags-extra.js','cards-extra.js','legacy-v5.js','legacy-v6.js','legacy-v7.js','legacy-v8.js','shapes.js','cards-shapes.js','cards-250.js','cards-yesno.js','cards-actors.js','cards-social.js','cards-variety.js','cards-challenge.js','engine.js','voice.js','game.js','style.css','pwa.js','manifest.webmanifest'].map(versioned).concat(['icon-192.png','icon-512.png'].map(p=>new URL(p,BASE).href));
