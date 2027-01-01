@@ -41,3 +41,36 @@ main{max-width:980px}.turn-bar{display:flex;align-items:center;gap:12px;padding:
 .cast-chip[data-result] .clue{gap:1px}
 .cast-chip[data-result] .cast-film{font-size:.86em}
 #clue{white-space:pre-line}
+
+/* Hlasové odpovědi: nenápadná nápověda, skutečný stav mikrofonu a editovatelný přepis. */
+.chip:not([data-result]){-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.chip.voice-held{outline:3px solid var(--sun);outline-offset:-3px;background:#31666a}
+.voice-help{font-size:.76rem;color:var(--muted);text-align:center;margin:10px 0 0}
+.voice-live{position:fixed;z-index:30;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#17383d;border:1px solid #6c9895;border-radius:20px;box-shadow:0 12px 35px #0009;padding:14px 20px;display:grid;grid-template-columns:65px minmax(0,1fr);align-items:center;gap:4px 12px;width:min(92vw,380px);pointer-events:none}
+.voice-live strong,.voice-live span,.voice-live small{grid-column:2;overflow-wrap:anywhere}
+.voice-live small{color:var(--muted);font-size:.76rem}
+.voice-live span{font-size:.92rem;color:var(--cream)}
+.voice-live .voice-bars{grid-column:1;grid-row:1/4}
+.voice-bars{height:34px;display:flex;align-items:center;justify-content:center;gap:4px}
+.voice-bars i{display:block;width:4px;height:7px;border-radius:4px;background:var(--muted);transition:height .15s,background .15s}
+.voice-live.listening .voice-bars i,.voice-panel-status.listening .voice-bars i{background:var(--sun);height:12px}
+.voice-live.hearing .voice-bars i,.voice-panel-status.hearing .voice-bars i{background:var(--mint);animation:voice-wave .6s ease-in-out infinite alternate}
+.voice-bars i:nth-child(2){animation-delay:.12s!important}.voice-bars i:nth-child(3){animation-delay:.29s!important}.voice-bars i:nth-child(4){animation-delay:.17s!important}.voice-bars i:nth-child(5){animation-delay:.37s!important}
+@keyframes voice-wave{from{height:8px}to{height:32px}}
+.voice-review{margin:12px 0 4px;display:grid;gap:8px}
+.voice-panel-status{display:flex;align-items:center;gap:10px;min-height:36px;font-weight:650;font-size:.92rem;color:var(--muted)}
+.voice-panel-status .voice-bars{width:53px;flex-shrink:0}
+.voice-review label{font-size:.9rem;font-weight:700}
+.voice-review #voiceInput{width:100%;font-size:1.04rem;min-height:48px}
+.voice-verdict{padding:10px 12px;border-radius:10px;font-weight:750;color:var(--cream);background:#294f52;overflow-wrap:anywhere}
+.voice-verdict small{display:block;font-weight:450;margin-top:3px;line-height:1.3}
+.voice-verdict[data-grade=right]{background:var(--mint);color:#163d28}
+.voice-verdict[data-grade=wrong]{background:#e8aaa0;color:#3b201d}
+.voice-verdict[data-grade=uncertain]{background:var(--sun);color:var(--ink)}
+.voice-buttons{display:flex;gap:8px;align-items:stretch}
+.voice-buttons button{flex:1;min-width:0;padding:12px 8px}
+.voice-review .full{margin-top:0}
+.voice-review p{margin:0}
+dialog#answerDialog{max-height:calc(100dvh - 16px);overflow:auto}
+@media(max-width:360px){.voice-help{font-size:.69rem}.voice-buttons button{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){.voice-live.hearing .voice-bars i,.voice-panel-status.hearing .voice-bars i{animation:none;height:26px}}

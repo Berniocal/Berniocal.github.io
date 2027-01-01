@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict'), V=require('./voice.js'), fs=require('node:fs'),vm=require('node:vm');
+const env={window:{}};vm.createContext(env);
+for(const f of ['flags.js','cards.js','flags-extra.js','cards-extra.js','legacy-v5.js','legacy-v6.js','shapes.js','cards-shapes.js','legacy-v7.js','legacy-v8.js','cards-250.js','cards-yesno.js','cards-actors.js','cards-social.js','cards-variety.js','cards-challenge.js'])vm.runInContext(fs.readFileSync(f,'utf8'),env);
+const cards=env.window.QUIZ_CARDS;let n=0;
+for(const c of cards)for(const item of c.items){
+ const spoken=c.kind==='Řazení'?String(item.rank):c.kind==='Ano/ne'?item.answer.split(/\s*[–—-]\s*/)[0]:item.answer;
+ assert.equal(V.grade(c,item,spoken).status,'right',JSON.stringify({kind:c.kind,q:c.question,a:item.answer,spoken}));n++;
+}
+const test=(kind,answer,spoken,expected,extra={})=>{const item={answer,...extra};const card={kind,question:kind==='Odhad'?'Rok (±5 let)':kind==='Řazení'?'Seřaď':kind==='Otevřená'?'Kdo napsal toto dílo?':'Rok?',items:[item]};assert.equal(V.grade(card,item,spoken).status,expected,JSON.stringify({kind,answer,spoken}));n++};
+test('Ano/ne','Ano – Česko','JO','right');
+test('Ano/ne','Ne – Norsko','ano','wrong');
+test('Ano/ne','Ano – Česko','ano ne','uncertain');
+test('Řazení','7. · 1938','sedm','right',{rank:7});
+test('Řazení','7. · 1938','sedmé místo','right',{rank:7});
+test('Řazení','7. · 1938','osmé','wrong',{rank:7});
+test('Řazení','7. · 1938','1989','uncertain',{rank:7});
+test('Rok','1989','tisíc devět set osmdesát devět','right');
+test('Rok','1989','devatenáct osmdesát devět','right');
+test('Rok','1989','v roce 1 989','right');
+test('Odhad','1989','1994','right');
+test('Odhad','1989','1995','wrong');
+test('Otevřená','11','jedenáct','right');
+test('Otevřená','Česko','Česká republika','right');
+test('Otevřená','Tomáš Garrigue Masaryk','Masaryk','right');
+test('Otevřená','J. R. R. Tolkien','Tolkien','right');
+test('Otevřená','The Rolling Stones','Rolling Stones','right');
+test('Otevřená','AC/DC','AC','wrong');
+test('Otevřená','Berlín','Berlin','right');
+test('Otevřená','Berlín','Berlím','uncertain');
+test('Otevřená','Berlín','Praha','wrong');
+test('Otevřená','8. května','osmého května','right');
+test('Otevřená','28. října','dvacátého osmého října','right');
+test('Otevřená','28. října','dvacátého devátého října','wrong');
+test('Otevřená','15','1.5','uncertain');
+test('Otevřená','Karel Čapek','','empty');
+console.log(n+' hlasových testů prošlo');
