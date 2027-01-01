@@ -78,3 +78,9 @@ Po rozpoznání zůstává jen editovatelné pole „Tvoje odpověď“ s krátk
 ## Verze 19 – přehlednější výsledek diktování
 
 Velké vycentrované Správně, Špatně nebo Nevím mezi odpověďmi a rozhodovacími tlačítky; ruční hodnocení vlevo, potvrzení vpravo. Nezměněná logika hry a přepisu.
+
+## Verze 20 – nabídka instalace
+
+Po zpřístupnění instalace prohlížečem zobrazí vlastní nabídku Instalovat / Později / Nikdy (Safari na iOS zobrazí návod). Později odloží nabídku o 24 hodin, Nikdy vypne automatické nabídky; ruční instalace v horní liště zůstává dostupná. V již nainstalované aplikaci se nabídka nezobrazuje.
+
+Volitelná úvodní nabídka mikrofonu před hrou po vyřešení nabídky instalace; pouze po potvrzení se vyžádá oprávnění a ihned uvolní testovací zvuková stopa. Přeskočení ponechá původní povolení při prvním dlouhém podržení.

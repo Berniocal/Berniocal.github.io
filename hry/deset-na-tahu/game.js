@@ -7,7 +7,7 @@ const currentCard=()=>state.cardOverride?.index===state.index?state.cardOverride
 // Other open tabs use the same local game store; do not overwrite a newer
 // exposure ledger just because this tab's score/undo snapshot was older.
 function syncSeen(useDiskLast=true){try{const disk=E.normalizeSeen(JSON.parse(localStorage.getItem(key))?.seen);for(const [id,n] of Object.entries(disk.counts))seen.counts[id]=Math.max(seen.counts[id]||0,n);if(useDiskLast&&disk.last)seen.last=disk.last;}catch{}}
-function store(){try{syncSeen(!ledgerDirty);localStorage.setItem(key,JSON.stringify({state,history,release:19,seen,shownThrough}));ledgerDirty=false;}catch{}}
+function store(){try{syncSeen(!ledgerDirty);localStorage.setItem(key,JSON.stringify({state,history,release:20,seen,shownThrough}));ledgerDirty=false;}catch{}}
 function valid(data){return data?.state?.v===1&&data.state.order.every(i=>Number.isInteger(i)&&cards[i]);}
 function migrate(s){const c=legacy[String(s.order[s.index])];if(c&&s.results.some(Boolean))s.cardOverride={index:s.index,card:c};return s;}
 function preserveV5(state,history,legacyCards){const snapshots=[state,...history],played=new Set(snapshots.filter(s=>s.results.some(Boolean)).map(s=>s.index));for(const s of snapshots){const old=legacyCards?.[s.order[s.index]];if(old&&played.has(s.index)&&s.cardOverride?.index!==s.index)s.cardOverride={index:s.index,card:old};}}
@@ -15,7 +15,7 @@ function preserveV5(state,history,legacyCards){const snapshots=[state,...history
 // session high-water mark is deliberately not rolled back with the undo stack.
 function recordShown(){if(!state||state.index<=shownThrough)return;syncSeen();const through=state.index;for(let i=shownThrough+1;i<=through;i++)E.recordSeen(seen,cards[state.order[i]]?.id);shownThrough=through;ledgerDirty=true;}
 function restoreSeen(data){seen=E.normalizeSeen(data?.seen);if(!state){shownThrough=-1;return false;}const hasLedger=data?.seen?.counts&&typeof data.seen.counts==='object'&&Number.isInteger(data.shownThrough)&&data.shownThrough>=state.index&&data.shownThrough<state.order.length;if(hasLedger){shownThrough=data.shownThrough;return false;}shownThrough=-1;const through=Math.min(state.order.length-1,Math.max(state.index,...history.map(h=>Number.isInteger(h.index)?h.index:0)));for(let i=0;i<=through;i++)E.recordSeen(seen,cards[state.order[i]]?.id);shownThrough=through;ledgerDirty=true;return true;}
-function restore(){try{const data=JSON.parse(localStorage.getItem(key));if(valid(data)){state=data.state;history=data.history||[];const migratedSeen=restoreSeen(data);if(data.release!==19){if(!data.release||data.release<6)preserveV5(state,history,window.QUIZ_LEGACY_V5);if(!data.release||data.release<7)preserveV5(state,history,window.QUIZ_LEGACY_V6);if(!data.release||data.release<8)preserveV5(state,history,window.QUIZ_LEGACY_V7);if(!data.release||data.release<9)preserveV5(state,history,window.QUIZ_LEGACY_V8);if(!data.release||data.release<13)preserveV5(state,history,window.QUIZ_LEGACY_V12);if(!data.release||data.release<14){preserveV5(state,history,window.QUIZ_LEGACY_V13);}if(!data.release||data.release<15){preserveV5(state,history,window.QUIZ_LEGACY_V14);}if(!data.release||data.release<16){preserveV5(state,history,window.QUIZ_LEGACY_V15);E.reconcileCategories(state,history,cards,seen,shownThrough);}else E.refreshSeenDeck(state,history,cards,seen,shownThrough,migratedSeen);store();}else if(E.refreshSeenDeck(state,history,cards,seen,shownThrough,migratedSeen)||migratedSeen)store();return true;}if(data!==null){restoreSeen(data);return false;}const prev=JSON.parse(localStorage.getItem('bernio-deset-v2'));if(valid(prev)){state=migrate(prev.state);history=(prev.history||[]).map(migrate);restoreSeen(prev);preserveV5(state,history,window.QUIZ_LEGACY_V5);preserveV5(state,history,window.QUIZ_LEGACY_V6);preserveV5(state,history,window.QUIZ_LEGACY_V7);preserveV5(state,history,window.QUIZ_LEGACY_V12);preserveV5(state,history,window.QUIZ_LEGACY_V13);preserveV5(state,history,window.QUIZ_LEGACY_V14);preserveV5(state,history,window.QUIZ_LEGACY_V15);E.reconcileCategories(state,history,cards,seen,shownThrough);store();return true;}}catch{}return false;}
+function restore(){try{const data=JSON.parse(localStorage.getItem(key));if(valid(data)){state=data.state;history=data.history||[];const migratedSeen=restoreSeen(data);if(data.release!==20){if(!data.release||data.release<6)preserveV5(state,history,window.QUIZ_LEGACY_V5);if(!data.release||data.release<7)preserveV5(state,history,window.QUIZ_LEGACY_V6);if(!data.release||data.release<8)preserveV5(state,history,window.QUIZ_LEGACY_V7);if(!data.release||data.release<9)preserveV5(state,history,window.QUIZ_LEGACY_V8);if(!data.release||data.release<13)preserveV5(state,history,window.QUIZ_LEGACY_V12);if(!data.release||data.release<14){preserveV5(state,history,window.QUIZ_LEGACY_V13);}if(!data.release||data.release<15){preserveV5(state,history,window.QUIZ_LEGACY_V14);}if(!data.release||data.release<16){preserveV5(state,history,window.QUIZ_LEGACY_V15);E.reconcileCategories(state,history,cards,seen,shownThrough);}else E.refreshSeenDeck(state,history,cards,seen,shownThrough,migratedSeen);store();}else if(E.refreshSeenDeck(state,history,cards,seen,shownThrough,migratedSeen)||migratedSeen)store();return true;}if(data!==null){restoreSeen(data);return false;}const prev=JSON.parse(localStorage.getItem('bernio-deset-v2'));if(valid(prev)){state=migrate(prev.state);history=(prev.history||[]).map(migrate);restoreSeen(prev);preserveV5(state,history,window.QUIZ_LEGACY_V5);preserveV5(state,history,window.QUIZ_LEGACY_V6);preserveV5(state,history,window.QUIZ_LEGACY_V7);preserveV5(state,history,window.QUIZ_LEGACY_V12);preserveV5(state,history,window.QUIZ_LEGACY_V13);preserveV5(state,history,window.QUIZ_LEGACY_V14);preserveV5(state,history,window.QUIZ_LEGACY_V15);E.reconcileCategories(state,history,cards,seen,shownThrough);store();return true;}}catch{}return false;}
 function flash(){if(state.phase!=='play')return;const f=$('turnFlash');clearTimeout(flashTimer);f.textContent='Na tahu: '+state.players[state.active].name;f.classList.remove('show');void f.offsetWidth;f.classList.add('show');flashTimer=setTimeout(()=>f.classList.remove('show'),1050);}
 function changedTurn(before){return state.phase==='play'&&(before.phase!=='play'||state.active!==before.active||state.round!==before.round);}
 function change(fn,...args){const before=state;history.push(JSON.parse(JSON.stringify(state)));if(history.length>35)history.shift();state=fn(state,...args);recordShown();store();render();if(changedTurn(before))flash();}
@@ -49,6 +49,41 @@ const voiceConsentKey='bernio-deset-voice-online-v1';
 let voiceConsent=false,localSpeech=false,hold=null,speech=null,ignoreClickUntil=0;
 try{voiceConsent=localStorage.getItem(voiceConsentKey)==='yes';}catch{}
 if(Recognition?.available){Promise.resolve().then(()=>Recognition.available({langs:['cs-CZ'],processLocally:true})).then(x=>{localSpeech=x==='available';}).catch(()=>{});}
+// Optional one-time microphone permission before the first question; holding
+// a tile still offers the existing first-use consent if this is skipped.
+const micOfferKey='bernio-deset-mic-offer-v1';let micOffered=false,micReady=false,micChecking=false,micPending=false;
+const micDialog=$('micDialog');
+function deferMic(){micOffered=true;try{localStorage.setItem(micOfferKey,String(Date.now()+86400000))}catch{}if(micDialog.open)micDialog.close();}
+async function maybeMic(){
+ if(!micReady||micOffered||micChecking||micPending||!Recognition||!navigator.mediaDevices?.getUserMedia||voiceConsent||speech||hold||document.hidden||document.querySelector('dialog[open]'))return;
+ try{if(Number(localStorage.getItem(micOfferKey))>Date.now())return;}catch{}
+ micChecking=true;
+ let permission='prompt';try{permission=(await navigator.permissions.query({name:'microphone'})).state;}catch{}
+ micChecking=false;
+ if(micOffered||voiceConsent||speech||hold||document.hidden||document.querySelector('dialog[open]'))return;
+ if(permission==='denied'||localSpeech&&permission==='granted')return;
+ micOffered=true;
+ $('micNotice').textContent=localSpeech?'Pro hlasové odpovědi. Rozpoznávání poběží místně, bez odesílání zvuku.':'Pro hlasové odpovědi. Prohlížeč může při rozpoznávání odeslat zvuk své službě; hra nahrávky neukládá.';
+ micDialog.showModal();
+}
+window.addEventListener('bernio-install-settled',()=>{micReady=true;setTimeout(maybeMic,250);});
+document.addEventListener('close',()=>{if(!micOffered&&micReady)setTimeout(maybeMic,250);},true);
+$('micLater').addEventListener('click',deferMic);
+micDialog.addEventListener('cancel',e=>{e.preventDefault();deferMic();});
+$('micAllow').addEventListener('click',async()=>{
+ if(micPending)return;micPending=true;$('micAllow').disabled=true;
+ $('micStatus').hidden=false;$('micStatus').textContent='Čekám na povolení…';
+ if(!localSpeech){voiceConsent=true;try{localStorage.setItem(voiceConsentKey,'yes')}catch{}}
+ try{
+  // Ask the browser only after the user deliberately taps Allow. Do not retain
+  // a stream or send audio; release every track immediately after permission.
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});for(const track of stream.getTracks())track.stop();
+  deferMic();
+ }catch{
+  $('micStatus').textContent='Mikrofon není povolený. Můžeš hrát ručně nebo ho zkusit povolit při diktování.';
+  $('micAllow').disabled=false;
+ }finally{micPending=false;}
+});
 const errors={'not-allowed':'Mikrofon nebyl povolen. Zkus diktování znovu nebo odpověď napiš.','service-not-allowed':'Rozpoznávání v tomto prohlížeči není dostupné. Zkus jiný způsob nebo odpověď napiš.','network':'Rozpoznávání potřebuje funkční internet. Odpověď můžeš napsat.','no-speech':'Nepodařilo se zachytit řeč. Zkus to znovu.','audio-capture':'Mikrofon není dostupný. Odpověď můžeš napsat.','language-not-supported':'Čeština není v tomto rozpoznávači dostupná. Odpověď napiš.'};
 function speechValid(s){return !!s&&speech===s&&state?.phase==='play'&&state.index===s.index&&state.active===s.player&&!state.results[s.slot];}
 function newSpeech(i){return {slot:i,index:state.index,player:state.active,recognizer:null,phase:'idle',status:'Připravuji mikrofon…',tone:'',transcript:'',final:false,confidence:null,edited:false,released:false,stopRequested:false,timer:null,limit:null};}

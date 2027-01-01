@@ -93,3 +93,8 @@ dialog#answerDialog{max-height:calc(100dvh - 16px);overflow:auto}
 .compact-voice .modal{padding:20px}
 .compact-voice #voiceInput:disabled{opacity:1;color:var(--cream)}
 @media(max-width:360px){.compact-voice .modal{padding:16px}.voice-verdict{font-size:1.3rem}}
+
+/* Nabídka instalace, jednou za návštěvu. */
+.install-modal{text-align:center}.install-icon{display:block;margin:0 auto 15px;border-radius:16px}.install-modal h2{font-size:clamp(1.3rem,5vw,1.65rem);margin-bottom:20px;text-wrap:balance}.install-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.install-choices #installNow{grid-column:1/-1}.install-choices button{min-height:44px}.install-modal #installInstructions p{margin:0 0 12px;color:var(--cream)}
+
+.mic-modal h2{font-size:clamp(1.3rem,5vw,1.65rem)}.mic-modal .judge{grid-template-columns:repeat(2,minmax(0,1fr))}.mic-modal .judge button{padding:12px 8px;line-height:1.2;font-size:.95rem}
