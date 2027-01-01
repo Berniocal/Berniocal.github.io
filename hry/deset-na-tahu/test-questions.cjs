@@ -150,3 +150,11 @@ assert.deepEqual(Object.keys(ctx.window.QUIZ_LEGACY_V21).sort(),['173','60']);
 let changes22=0;for(let i=0;i<300;i++){assert.equal(v22[i].id,pre22[i].id);assert.equal(v22[i].question,pre22[i].question);for(let j=0;j<10;j++)if(JSON.stringify(v22[i].items[j])!==JSON.stringify(pre22[i].items[j]))changes22++;}
 assert.equal(changes22,2);assert.equal(v22[60].items[7].answer,'1889');assert.ok(!v22[60].items[7].clue.includes('1889'));assert.equal(v22[173].items[2].answer,'Pluto');
 console.log('PASS V22 targeted clue corrections and old snapshots');
+
+const pre23=JSON.parse(JSON.stringify(v22));require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-grouped.js','utf8'),ctx);
+const v23=ctx.window.QUIZ_CARDS;assert.equal(v23.length,300);assert.equal(v23.flatMap(c=>c.items).length,3000);
+assert.equal(Object.keys(ctx.window.QUIZ_LEGACY_V22).length,50);
+for(let i=0;i<300;i++){const a=pre23[i],b=v23[i];assert.equal(a.id,b.id);assert.equal(a.category,b.category);assert.equal(a.kind,b.kind);assert.equal(b.items.length,10);assert.equal(new Set(b.items.map(x=>x.clue.toLocaleLowerCase('cs'))).size,10);if(ctx.window.QUIZ_LEGACY_V22[i])assert.equal(JSON.stringify(a),JSON.stringify(ctx.window.QUIZ_LEGACY_V22[i]));else assert.equal(JSON.stringify(a),JSON.stringify(b));if(a.kind==='Ano/ne'||a.kind==='Řazení'||a.kind==='Obrázek')assert.equal(JSON.stringify(a),JSON.stringify(b));}
+assert.ok(v23[59].items.every(x=>['Sámo','Mojmír I.','Rastislav','Bořivoj I.','Přemysl Oráč','Karel Veliký','Marie Terezie','Josef II.','Jindřich VIII.','Ludvík XVI.'].includes(x.answer)));
+assert.ok(v23[125].items.every(x=>['Labe','Odra','Morava','Vltava','Mississippi','Svratka'].includes(x.answer)));
+console.log('PASS V23 50 coherent rounds, 300 cards, 3000 items, stable IDs and exact old snapshots');
