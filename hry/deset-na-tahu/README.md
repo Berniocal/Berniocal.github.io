@@ -74,3 +74,7 @@ Krátká heslovitá řešení; 10 řadicích karet s jedinečným pořadím 1–
 ## Verze 18 – stručné vyhodnocení hlasové odpovědi
 
 Po rozpoznání zůstává jen editovatelné pole „Tvoje odpověď“ s krátkým výsledkem, „Správná odpověď“ a tlačítka „Potvrdit“ / „Vyhodnotit ručně“. Nejistý přepis lze opravit nebo ručně posoudit; při ručním hodnocení zůstávají obě odpovědi viditelné. Během poslechu, prvního povolení mikrofonu nebo při chybě zůstávají potřebné ovládací prvky. Odkrytí krátkým klepnutím beze změny.
+
+## Verze 19 – přehlednější výsledek diktování
+
+Velké vycentrované Správně, Špatně nebo Nevím mezi odpověďmi a rozhodovacími tlačítky; ruční hodnocení vlevo, potvrzení vpravo. Nezměněná logika hry a přepisu.
