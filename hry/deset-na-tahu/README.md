@@ -100,3 +100,9 @@ Všech 300 okruhů zkontrolováno, promíchané desítky přeskupeny: např. oso
 ## Verze 24 – literární postavy bez dějové nápovědy
 
 Samostatné desítky pohádek, české klasické literatury a Shakespearových her. V kartách se jménem postavy pouze její jméno (např. Helena Gloryová), nikoli popis děje nebo prozrazující vysvětlení. 300 okruhů, stejné identifikátory a zachování rozehraných karet.
+
+## Verze 25 – vlastní otázky, Excel a matematika
+
+V lobby stáhni šablonu .xlsx, vyplň list Otázky (jeden řádek = jedna desítka, A společné zadání, B/C žeton 1 a odpověď, D/E žeton 2… až T/U; V typ, W kategorie volitelné). Obrázky mohou být vložené přímo do buňky Excelu 365 nebo ukotvené levým horním rohem nad příslušnou buňkou (PNG/JPG, GIF/WEBP/BMP se převedou na statický rastrový obraz). TeX zapisuj jako text mezi `$…$`, `\(…\)`, případně dvojitými dolary. Lokální MathJax 3.2.2 (Apache-2.0) podporuje základní a AMS příkazy, žádné načítání rozšíření z importu. Vzorce a obrázky v odpovědích lze hodnotit ručně.
+
+Po importu hra skryje výběr témat, vyber počet hráčů, pořadí podle Excelu či náhodné a začni hru pouze s importovaným sešitem. Sada je uložena místně v IndexedDB; hra má vlastní uložený stav a neovlivní běžné okruhy. Po návratu do lobby můžeš přepnout běžné otázky/poslední import. Export umožní stáhnout jedno běžné téma, všechny nebo poslední vlastní sadu jako upravitelný XLSX včetně obrázků a typu otázek. Excelové vzorce se nespouštějí, webové obrázky se nenačítají.
