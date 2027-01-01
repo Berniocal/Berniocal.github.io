@@ -84,3 +84,7 @@ Velké vycentrované Správně, Špatně nebo Nevím mezi odpověďmi a rozhodov
 Po zpřístupnění instalace prohlížečem zobrazí vlastní nabídku Instalovat / Později / Nikdy (Safari na iOS zobrazí návod). Později odloží nabídku o 24 hodin, Nikdy vypne automatické nabídky; ruční instalace v horní liště zůstává dostupná. V již nainstalované aplikaci se nabídka nezobrazuje.
 
 Volitelná úvodní nabídka mikrofonu před hrou po vyřešení nabídky instalace; pouze po potvrzení se vyžádá oprávnění a ihned uvolní testovací zvuková stopa. Přeskočení ponechá původní povolení při prvním dlouhém podržení.
+
+## Verze 21 – méně návodné otázky
+
+Audit všech 3 000 položek pomocí porovnání kořenů slov, ručního posouzení kandidátů a cílených oprav. Zachovány všechny okruhy a jejich ID; rozlišující fakt musí hráč znát. Rozpracované kolo s odkrytými žetony si zachová předchozí znění.
