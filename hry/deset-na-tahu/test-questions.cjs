@@ -143,3 +143,10 @@ let n=0;for(let i=0;i<300;i++){assert.equal(v21[i].id,pre21[i].id);assert.equal(
 assert.ok(!/kapit[aá]l/i.test(v21[262].items[7].clue));assert.equal(v21[262].items[7].answer,'kapitalismus');
 assert.equal(v21[233].items[8].clue,'Richie Sambora');assert.equal(v21[212].items[1].clue,'Domažlice');assert.equal(v21[0].items[4].answer,'Vídeň');
 console.log('PASS V21',Object.keys(old21).length,'cards,',n,'updated items; stable IDs and old snapshots');
+
+const pre22=JSON.parse(JSON.stringify(v21));require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-clarity.js','utf8'),ctx);
+const v22=ctx.window.QUIZ_CARDS;assert.equal(v22.length,300);assert.equal(v22.flatMap(c=>c.items).length,3000);
+assert.deepEqual(Object.keys(ctx.window.QUIZ_LEGACY_V21).sort(),['173','60']);
+let changes22=0;for(let i=0;i<300;i++){assert.equal(v22[i].id,pre22[i].id);assert.equal(v22[i].question,pre22[i].question);for(let j=0;j<10;j++)if(JSON.stringify(v22[i].items[j])!==JSON.stringify(pre22[i].items[j]))changes22++;}
+assert.equal(changes22,2);assert.equal(v22[60].items[7].answer,'1889');assert.ok(!v22[60].items[7].clue.includes('1889'));assert.equal(v22[173].items[2].answer,'Pluto');
+console.log('PASS V22 targeted clue corrections and old snapshots');

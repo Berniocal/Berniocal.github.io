@@ -43,8 +43,19 @@ function variants(answer){
 }
 function personCard(card,item){const q=normalize(card.question);return !!item.role||(/^kdo\b/.test(q)&&!q.includes('ci co')&&!q.includes('nebo co'))||/\b(?:herec|herecka|herecka|herce|hral|hrala|herci|spisovatel|skladatel|zpev[aá]k|autor|autorka|vedec|vedkyne|vynalezce|malir|sportovec|reziser|basnik|politik|prezident|osobnost|kdo napsal|kdo namaloval|kdo slozil|kdo objevil|kdo vynalezl|kdo reziroval)\b/.test(normalize(card.question));}
 function lastName(answer){const a=String(answer).replace(/\([^)]*\)/g,'').trim();const parts=a.split(/\s+/);if(parts.length<2||parts.length>5||!parts.every(p=>/^\p{Lu}[\p{L}.'’-]*$/u.test(p)))return null;return normalize(parts.at(-1));}
+// Explicit complete alternatives, keyed to the displayed answer so existing
+// saved rounds also benefit. Never accept a fragment just because it is in parentheses.
+const fullAliases=new Map([
+ ['Pyrenejský (Iberský) poloostrov',['Pyrenejský poloostrov','Iberský poloostrov']],
+ ['zdánlivý (virtuální) obraz',['zdánlivý obraz','virtuální obraz']],
+ ['Usazené (sedimentární) horniny',['usazené horniny','sedimentární horniny']],
+ ['Přeměněné (metamorfované) horniny',['přeměněné horniny','metamorfované horniny']],
+ ['Boleslav (Bolek) Polívka',['Boleslav Polívka','Bolek Polívka']],
+ ['Pluto (a Kuiperův pás)',['Pluto']],
+].map(([answer,values])=>[normalize(answer),[answer,...values].map(normalize)]));
 function candidates(card,item){
- const a=variants(item.answer);
+ const exact=fullAliases.get(normalize(item.answer));
+ const a=exact?new Set(exact):variants(item.answer);
  if(personCard(card,item)){const last=lastName(item.answer);if(last&&last.length>=3&&!card.items.some(other=>other!==item&&lastName(other.answer)===last))a.add(last);}
  // Czech initials frequently appear with or without spaces. A one-word answer can
  // also be heard after a short phrase "je to ..."; handled on transcript side.

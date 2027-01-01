@@ -60,3 +60,6 @@ Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem do
 - Ve středové otázce ani na žetonu nesmí být hledaný výraz, jeho zjevný kořen, odvozenina či téměř celý název (kapitál → kapitalismus, skořicovník → skořice, eponymní hlavní města, názvy krajů podle sídla, název skupiny ve jménu zpěváka). Přeformulovat podle charakteristické situace, faktu nebo příkladu, případně úplně nahradit známější otázkou.
 - Obecné označení požadovaného druhu (moře, město, stadion apod.) není prozrazením, pokud skutečný rozlišující název zůstává skrytý. Stejně tak smysluplná klasifikace s výběrem společných možností a pořadí 1–10 zůstávají povolené.
 - Kontrolovat i krátké kořeny včetně českého skloňování, bez mechanického přepisování legitimních definic. Nepoužívat opačnou otázku, která by jen přesunula stejnou nápovědu do odpovědi.
+
+- Kontrola návodnosti zahrnuje i čísla: hledaný letopočet (ani jeho jednoznačná část) nesmí být přímo v nápovědě. Výjimkou jsou výslovně zadané třídicí úlohy.
+- U hlasového hodnocení ověřit kromě zobrazené odpovědi také plná uvedená synonyma a nepřijímat pouhé nesamostatné části vysvětlujících závorek. Nejednoznačnou otázku upřesnit.
