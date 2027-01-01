@@ -88,3 +88,7 @@ Volitelná úvodní nabídka mikrofonu před hrou po vyřešení nabídky instal
 ## Verze 21 – méně návodné otázky
 
 Audit všech 3 000 položek pomocí porovnání kořenů slov, ručního posouzení kandidátů a cílených oprav. Zachovány všechny okruhy a jejich ID; rozlišující fakt musí hráč znát. Rozpracované kolo s odkrytými žetony si zachová předchozí znění.
+
+## Verze 22 – přesné otázky a hlasová synonyma
+
+Bez změn ovládání: letopočet není součástí nápovědy, cíl New Horizons je přesně určen. Výslovné plné alternativy v odpovědích (např. Iberský poloostrov, virtuální obraz) se uznávají i při diktování. Rozpracované kolo si ponechá předchozí otázky.
