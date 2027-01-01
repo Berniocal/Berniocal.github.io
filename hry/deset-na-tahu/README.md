@@ -62,3 +62,12 @@ Nových 50 okruhů a náhrady stereotypních karet. Rozmanitější české a sv
 
 ## Verze 16
 Krátká heslovitá řešení; 10 řadicích karet s jedinečným pořadím 1–10 (prezidenti, události, olympiády, filmy, knihy, skladatelé, hory, populace, planety, česká města). Vyvážené otevřené místo triviálních ano/ne. 300 okruhů zůstává. Historické karty a dlouhé definice zkráceny. Na řadicích kartách symbol ? místo čísla žetonu.
+
+## Verze 17 – hlasové odpovědi a sólo hra
+
+- Krátké klepnutí na žeton stále okamžitě odkryje odpověď k ručnímu hodnocení.
+- Podržení žetonu (420 ms) zapne rozpoznávání češtiny, pokud je dostupné. Zobrazuje stav mikrofonu, události zachycené řeči a průběžný přepis. Uvolnění zastaví rozpoznávač; před potvrzením skóre lze přepis upravit, zkusit jej znovu nebo odkrýt odpověď a rozhodnout ručně.
+- Rozpoznávání zajišťuje Web Speech API prohlížeče, přednostně místní nainstalovaný český jazykový balíček, jinak až po výslovném povolení jeho běžná (případně internetová) služba. Hra sama zvuk neposílá na vlastní server, nezaznamenává jej ani neukládá přepis. Bez dostupného rozpoznávače fungují psané odpovědi a původní ruční hra offline.
+- Hodnotí se podle lokálního seznamu odpovědí: normalizace zápisu, některé běžné alternativní názvy, příjmení u otázek na osoby, ano/ne, pořadí, české číslovky a letopočty včetně výslovně povolené odchylky. Podobné nebo nejisté odpovědi je vhodné zkontrolovat; nezapočítávají se automaticky. Tato verze nemění databázi otázek ani pravidla bodování.
+- API: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition. Test: `node test-voice.cjs` (3 026 kontrol), `node test-questions.cjs`. Interakce a PWA ověřeny v simulovaném mobilním prohlížeči s testovacím rozpoznávačem; skutečný mikrofon a dostupnost české služby se liší podle prohlížeče.
+
