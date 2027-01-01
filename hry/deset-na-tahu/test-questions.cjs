@@ -158,3 +158,12 @@ for(let i=0;i<300;i++){const a=pre23[i],b=v23[i];assert.equal(a.id,b.id);assert.
 assert.ok(v23[59].items.every(x=>['Sámo','Mojmír I.','Rastislav','Bořivoj I.','Přemysl Oráč','Karel Veliký','Marie Terezie','Josef II.','Jindřich VIII.','Ludvík XVI.'].includes(x.answer)));
 assert.ok(v23[125].items.every(x=>['Labe','Odra','Morava','Vltava','Mississippi','Svratka'].includes(x.answer)));
 console.log('PASS V23 50 coherent rounds, 300 cards, 3000 items, stable IDs and exact old snapshots');
+
+const pre24=JSON.parse(JSON.stringify(v23));require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-literature.js','utf8'),ctx);
+const v24=ctx.window.QUIZ_CARDS;assert.equal(v24.length,300);assert.equal(v24.flatMap(c=>c.items).length,3000);
+assert.deepEqual(Object.keys(ctx.window.QUIZ_LEGACY_V23),['39','270','271']);
+for(let i=0;i<300;i++){const a=pre24[i],b=v24[i];assert.equal(a.id,b.id);assert.equal(a.category,b.category);assert.equal(a.kind,b.kind);if(ctx.window.QUIZ_LEGACY_V23[i])assert.equal(JSON.stringify(a),JSON.stringify(ctx.window.QUIZ_LEGACY_V23[i]));else assert.equal(JSON.stringify(a),JSON.stringify(b));}
+for(const i of [39,270,271])assert.ok(v24[i].items.every(x=>x.clue.length<35&&!x.clue.includes(',')&&!x.clue.includes('robot')));
+assert.equal(v24[271].items.find(x=>x.answer==='R.U.R.').clue,'Helena Gloryová');
+assert.ok(v24[270].items.some(x=>x.answer==='Zlatovláska')&&!v24[271].items.some(x=>x.answer==='Zlatovláska'));
+console.log('PASS V24 three literary groups, character names only, 300 cards');
