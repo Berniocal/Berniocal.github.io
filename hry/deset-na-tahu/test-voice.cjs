@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'), V=require('./voice.js'), fs=require('node:fs'),vm=require('node:vm');
 const env={window:{}};vm.createContext(env);
-for(const f of ['flags.js','cards.js','flags-extra.js','cards-extra.js','legacy-v5.js','legacy-v6.js','shapes.js','cards-shapes.js','legacy-v7.js','legacy-v8.js','cards-250.js','cards-yesno.js','cards-actors.js','cards-social.js','cards-variety.js','cards-challenge.js','cards-clean.js','cards-clarity.js'])vm.runInContext(fs.readFileSync(f,'utf8'),env);
+for(const f of ['flags.js','cards.js','flags-extra.js','cards-extra.js','legacy-v5.js','legacy-v6.js','shapes.js','cards-shapes.js','legacy-v7.js','legacy-v8.js','cards-250.js','cards-yesno.js','cards-actors.js','cards-social.js','cards-variety.js','cards-challenge.js','cards-clean.js','cards-clarity.js','cards-grouped.js'])vm.runInContext(fs.readFileSync(f,'utf8'),env);
 const cards=env.window.QUIZ_CARDS;let n=0;
 for(const c of cards)for(const item of c.items){
  const spoken=c.kind==='Řazení'?String(item.rank):c.kind==='Ano/ne'?item.answer.split(/\s*[–—-]\s*/)[0]:item.answer;
@@ -34,10 +34,10 @@ test('Otevřená','28. října','dvacátého devátého října','wrong');
 test('Otevřená','15','1.5','uncertain');
 test('Otevřená','Karel Čapek','','empty');
 for(const [id,slot,good,bad] of [
- ['v2-012',6,['Iberský poloostrov','Pyrenejský poloostrov'],['Balkánský poloostrov','Iberský']],
- ['v2-082',9,['virtuální obraz','zdánlivý obraz'],['skutečný obraz','virtuální']],
- ['v15-281',7,['sedimentární horniny','usazené horniny'],['vyvřelé horniny','sedimentární']],
- ['v15-281',8,['metamorfované horniny','přeměněné horniny'],['usazené horniny','metamorfované']],
+ ['v2-014',3,['Iberský poloostrov','Pyrenejský poloostrov'],['Balkánský poloostrov','Iberský']],
+ ['v2-082',5,['virtuální obraz','zdánlivý obraz'],['skutečný obraz','virtuální']],
+ ['v15-281',3,['sedimentární horniny','usazené horniny'],['vyvřelé horniny','sedimentární']],
+ ['v15-281',4,['metamorfované horniny','přeměněné horniny'],['usazené horniny','metamorfované']],
  ['v5-141',7,['Bolek Polívka','Boleslav Polívka','Polívka'],['Bolek','Jiří Polívka']],
  ['v5-174',2,['Pluto'],['Kuiperův pás','a Kuiperův pás','Arrokoth']]
 ]){

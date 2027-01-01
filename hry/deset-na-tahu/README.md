@@ -92,3 +92,7 @@ Audit všech 3 000 položek pomocí porovnání kořenů slov, ručního posouze
 ## Verze 22 – přesné otázky a hlasová synonyma
 
 Bez změn ovládání: letopočet není součástí nápovědy, cíl New Horizons je přesně určen. Výslovné plné alternativy v odpovědích (např. Iberský poloostrov, virtuální obraz) se uznávají i při diktování. Rozpracované kolo si ponechá předchozí otázky.
+
+## Verze 23 – společný typ odpovědi v desítce
+
+Všech 300 okruhů zkontrolováno, promíchané desítky přeskupeny: např. osobnosti, panovníci, myslitelé, státní útvary, památky, pohoří, řeky, historické listiny a vědní pojmy. Z velké části využity stávající položky. Pokud některý okruh nebyl celý, doplněny vhodné otázky. Veškeré ano/ne, řazení a obrazové karty beze změny. Rozpracovaná zodpovězená kola zachovají přesně původní znění, skóre i historii.

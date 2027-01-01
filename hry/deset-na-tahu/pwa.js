@@ -1,4 +1,4 @@
-(()=>{'use strict';const RELEASE=22,button=document.getElementById('install');let prompt=null;
+(()=>{'use strict';const RELEASE=23,button=document.getElementById('install');let prompt=null;
 const offer=document.getElementById('installDialog'),choices=document.getElementById('installChoices'),instructions=document.getElementById('installInstructions'),title=document.getElementById('installTitle');
 const preferenceKey='bernio-deset-na-tahu-install-preference',day=24*60*60*1000;
 let offered=false,installed=false,offerTimer=null,pointerActive=false,nativePending=false;

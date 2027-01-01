@@ -63,3 +63,8 @@ Platí při každém rozšíření i opravě balíčku. Nové pokyny Jana sem do
 
 - Kontrola návodnosti zahrnuje i čísla: hledaný letopočet (ani jeho jednoznačná část) nesmí být přímo v nápovědě. Výjimkou jsou výslovně zadané třídicí úlohy.
 - U hlasového hodnocení ověřit kromě zobrazené odpovědi také plná uvedená synonyma a nepřijímat pouhé nesamostatné části vysvětlujících závorek. Nejednoznačnou otázku upřesnit.
+
+## V23 – společný jmenovatel odpovědí
+- Deset položek otevřeného okruhu musí tvořit jasně pojmenovanou rodinu odpovědí stejného charakteru: např. panovníci, vědci, města, řeky, státy, památky, dokumenty, přístroje, látky nebo konkrétní druh historického pojmu. Nemíchat osobnost, město, řeku, abstraktní pojem a stavbu jen proto, že patří do stejného období či světadílu.
+- Při úpravách nejprve roztřídit a využít existující otázky, až potom doplnit chybějící. Hlavní otázka má říkat přesně, jakou rodinu odpovědí hledáme. Není nutné omezovat kartičku na jediné období, pokud jsou odpovědi stejného druhu.
+- Ano/ne a řazení 1–10 jsou výjimky; zachovat jednotnou smysluplnou podmínku. Stejný formát mají i obrazové karty, doplňování ustálených rčení a přirozené klasifikační otázky.
