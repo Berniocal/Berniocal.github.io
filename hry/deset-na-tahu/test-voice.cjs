@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'), V=require('./voice.js'), fs=require('node:fs'),vm=require('node:vm');
 const env={window:{}};vm.createContext(env);
-for(const f of ['flags.js','cards.js','flags-extra.js','cards-extra.js','legacy-v5.js','legacy-v6.js','shapes.js','cards-shapes.js','legacy-v7.js','legacy-v8.js','cards-250.js','cards-yesno.js','cards-actors.js','cards-social.js','cards-variety.js','cards-challenge.js'])vm.runInContext(fs.readFileSync(f,'utf8'),env);
+for(const f of ['flags.js','cards.js','flags-extra.js','cards-extra.js','legacy-v5.js','legacy-v6.js','shapes.js','cards-shapes.js','legacy-v7.js','legacy-v8.js','cards-250.js','cards-yesno.js','cards-actors.js','cards-social.js','cards-variety.js','cards-challenge.js','cards-clean.js'])vm.runInContext(fs.readFileSync(f,'utf8'),env);
 const cards=env.window.QUIZ_CARDS;let n=0;
 for(const c of cards)for(const item of c.items){
  const spoken=c.kind==='Řazení'?String(item.rank):c.kind==='Ano/ne'?item.answer.split(/\s*[–—-]\s*/)[0]:item.answer;

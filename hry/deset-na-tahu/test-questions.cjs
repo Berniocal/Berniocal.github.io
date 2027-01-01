@@ -135,3 +135,11 @@ for(const c of ranked){assert.equal(c.mode,'oral');assert.deepEqual(Array.from(c
 assert.equal(v16[249].items.find(x=>x.clue==='Tomáš Garrigue Masaryk').rank,1);assert.equal(v16[249].items.find(x=>x.clue==='Petr Pavel').rank,10);
 for(let i of [55,149,191,250])assert.ok(v16[i].items.every(x=>x.answer.length<45));
 console.log('PASS V16 rank & short answers, 300 cards');
+
+const pre21=JSON.parse(JSON.stringify(v16));require('node:vm').runInNewContext(fs.readFileSync(__dirname+'/cards-clean.js','utf8'),ctx);
+const v21=ctx.window.QUIZ_CARDS, old21=ctx.window.QUIZ_LEGACY_V20;
+assert.equal(v21.length,300);assert.equal(v21.flatMap(c=>c.items).length,3000);assert.equal(new Set(v21.map(c=>c.id)).size,300);
+let n=0;for(let i=0;i<300;i++){assert.equal(v21[i].id,pre21[i].id);assert.equal(v21[i].category,pre21[i].category);assert.equal(v21[i].kind,pre21[i].kind);assert.equal(new Set(v21[i].items.map(x=>x.clue.toLocaleLowerCase('cs'))).size,10);if(old21[i])assert.equal(JSON.stringify(old21[i]),JSON.stringify(pre21[i]));else assert.equal(JSON.stringify(v21[i]),JSON.stringify(pre21[i]));for(let j=0;j<10;j++){const x=v21[i].items[j];if(JSON.stringify(x)!==JSON.stringify(pre21[i].items[j])){n++;assert.ok(x.source.startsWith('https://'));assert.ok(x.clue&&x.answer);}}}
+assert.ok(!/kapit[aá]l/i.test(v21[262].items[7].clue));assert.equal(v21[262].items[7].answer,'kapitalismus');
+assert.equal(v21[233].items[8].clue,'Richie Sambora');assert.equal(v21[212].items[1].clue,'Domažlice');assert.equal(v21[0].items[4].answer,'Vídeň');
+console.log('PASS V21',Object.keys(old21).length,'cards,',n,'updated items; stable IDs and old snapshots');
