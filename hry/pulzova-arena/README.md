@@ -24,3 +24,6 @@ Oddálený šikmý pohled ukazuje na výšku širší část mapy a na šířku 
 
 ## Rychlé útoky ve směru pohybu v6
 Na mobilu krátké klepnutí nezaměřuje místo dotyku ani soupeře. Vystřelí ve směru aktuálního pohybu, v klidu podle natočení postavy. Podržení přibližně 160 ms nebo záměrné tažení zobrazí skutečnou trajektorii či sektor a umožní ruční zamíření a jednorázový útok při uvolnění. Zpět do středu u směrového ovladače zruší domířený útok. Postava a její vybavení se vykreslují podle skutečného plynulého úhlu, nikoli výběrem z osmi pevných směrů. Ovládání myší, kamera, herní fyzika, volby postavy a síťový protokol v4 jsou beze změny.
+
+## Verze 7
+Krátký dotyk: útok se odesílá přímo při uvolnění, bez kreslení trajektorie či čekání na další interval vstupu. Ruční míření se zachovává: při podržení nebo tažení obě dotyková kolečka následují palec i mimo původní kruh. Návrat do aktuálního středu ruší ručně mířený útok. Síťový protokol a herní simulace beze změny.
