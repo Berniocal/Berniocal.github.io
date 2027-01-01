@@ -96,3 +96,7 @@ Bez změn ovládání: letopočet není součástí nápovědy, cíl New Horizon
 ## Verze 23 – společný typ odpovědi v desítce
 
 Všech 300 okruhů zkontrolováno, promíchané desítky přeskupeny: např. osobnosti, panovníci, myslitelé, státní útvary, památky, pohoří, řeky, historické listiny a vědní pojmy. Z velké části využity stávající položky. Pokud některý okruh nebyl celý, doplněny vhodné otázky. Veškeré ano/ne, řazení a obrazové karty beze změny. Rozpracovaná zodpovězená kola zachovají přesně původní znění, skóre i historii.
+
+## Verze 24 – literární postavy bez dějové nápovědy
+
+Samostatné desítky pohádek, české klasické literatury a Shakespearových her. V kartách se jménem postavy pouze její jméno (např. Helena Gloryová), nikoli popis děje nebo prozrazující vysvětlení. 300 okruhů, stejné identifikátory a zachování rozehraných karet.
